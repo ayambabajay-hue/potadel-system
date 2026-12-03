@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Main Warehouse & Produksi — Potadel Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../shared/config.js"></script>
+  <script src="../../shared/api.js"></script>
+  <script src="../../shared/auth.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 pb-24 font-sans">
+
+  <header class="bg-slate-900 text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-lg sticky top-0 z-30">
+    <div class="flex items-center justify-between">
+      <div>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-orange-500 text-white px-2 py-0.5 rounded-full">Main Warehouse</span>
+        <h1 class="text-base font-black mt-1">Gudang, Produksi & Distribusi</h1>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="loadWarehouse()" class="bg-white/15 px-2.5 py-1.5 rounded-xl text-xs font-bold">↻</button>
+        <button type="button" onclick="PotadelAuth.logout('../index.html')" class="bg-red-500/80 px-2.5 py-1.5 rounded-xl text-xs font-bold">Keluar</button>
+      </div>
+    </div>
+
+    <div id="owner-nav" class="hidden grid-cols-4 gap-1.5 mt-3 text-[11px] font-bold text-center">
+      <a href="./dashboard.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Dashboard</a>
+      <a href="./finance.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Finance</a>
+      <a href="./warehouse.html" class="bg-orange-600 text-white py-1.5 rounded-xl">Warehouse</a>
+      <a href="./selter.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Selter</a>
+    </div>
+  </header>
+
+  <main class="px-4 mt-4 space-y-4">
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: STOK WAREHOUSE (1. BAHAN BAKU & 2. STOK JADI WAREHOUSE)    -->
+    <!-- ================================================================= -->
+    <section id="tab-stok" class="space-y-3">
+      <div class="grid grid-cols-2 bg-white p-1.5 rounded-2xl shadow-sm text-xs font-bold text-center gap-1">
+        <button type="button" onclick="switchStockSub('raw')" id="sub-raw" class="py-2 rounded-xl bg-orange-600 text-white">1. Bahan Baku Mentah</button>
+        <button type="button" onclick="switchStockSub('fin')" id="sub-fin" class="py-2 rounded-xl text-slate-500">2. Stok Jadi Warehouse</button>
+      </div>
+
+      <!-- 1A. BAHAN BAKU (TAMBAH / EDIT SKU, SATUAN, HARGA) -->
+      <div id="view-raw" class="space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-slate-600">Monitoring Ketersediaan Bahan Baku</span>
+          <button type="button" onclick="openRawModal()" class="bg-orange-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow">+ Tambah Bahan Baku</button>
+        </div>
+        <div id="raw-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 1B. STOK JADI WAREHOUSE (SEBELUM PENGIRIMAN KE SELTER) -->
+      <div id="view-fin" class="hidden space-y-2">
+        <p class="text-xs font-bold text-slate-600">Stok Real Hasil Produksi (Siap Kirim ke Selter)</p>
+        <div id="fin-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: BARANG MASUK (BELANJA BAHAN BAKU)                          -->
+    <!-- ================================================================= -->
+    <section id="tab-masuk" class="hidden bg-white p-4 rounded-2xl shadow-sm space-y-3">
+      <h2 class="font-bold text-sm text-slate-800 border-b pb-1.5">Input Belanja / Barang Masuk</h2>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-bold text-slate-500">Tanggal</label>
+          <input type="date" id="in-date" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Bahan Baku (Sesuai Tabel Bahan Baku)</label>
+          <select id="in-raw-select" onchange="updateInboundUom()" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-slate-500">Jumlah (<span id="in-uom-lbl">gr</span>)</label>
+            <input type="number" id="in-qty" placeholder="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500">Total Harga Resi (Rp)</label>
+            <input type="number" id="in-total-price" placeholder="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold text-emerald-700">
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Keterangan / Supplier</label>
+          <input type="text" id="in-notes" placeholder="Contoh: Pasar Caringin / Supplier X" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl">
+        </div>
+      </div>
+      <button type="button" onclick="submitInbound()" id="btn-in" class="w-full bg-orange-600 text-white font-extrabold py-3.5 rounded-xl shadow text-xs">
+        SIMPAN BARANG MASUK
+      </button>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: PRODUKSI (KALKULATOR HPP + TABEL RESEP + LOG PRODUKSI)     -->
+    <!-- ================================================================= -->
+    <section id="tab-produksi" class="hidden space-y-4">
+      <!-- Kalkulator Produksi & HPP -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
+        <div class="flex justify-between items-center border-b pb-1.5">
+          <h2 class="font-bold text-sm text-slate-800">Kalkulator Produksi & HPP</h2>
+          <button type="button" onclick="loadRecipeToCalc()" class="text-[11px] bg-blue-100 text-blue-700 font-bold px-2.5 py-1 rounded-lg">Muat Takaran Resep</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="font-bold text-slate-500">Tanggal Produksi</label>
+            <input type="date" id="prod-date" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500">Produk Hasil</label>
+            <select id="prod-target" onchange="loadRecipeToCalc()" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold text-orange-700"></select>
+          </div>
+          <div class="col-span-2">
+            <label class="font-bold text-slate-500">Output Jadi (Pack)</label>
+            <input type="number" id="prod-output" value="10" oninput="calcProdHpp()" class="w-full mt-1 p-2.5 bg-amber-50 border border-amber-300 rounded-xl font-black text-center text-sm">
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-600">Custom Pemakaian Bahan Baku</span>
+            <button type="button" onclick="addProdIngRow()" class="text-xs bg-orange-100 text-orange-700 font-bold px-2.5 py-1 rounded-lg">+ Tambah Bahan</button>
+          </div>
+          <div id="prod-ing-rows" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-slate-900 text-white p-3 rounded-xl flex justify-between items-center text-xs">
+          <span>Modal: <b id="prod-cost-lbl">Rp 0</b></span>
+          <span class="text-amber-400 font-black">HPP / Pack: <b id="prod-hpp-lbl">Rp 0</b></span>
+        </div>
+
+        <button type="button" onclick="submitProduction()" id="btn-prod" class="w-full bg-emerald-600 text-white font-extrabold py-3.5 rounded-xl shadow text-xs">
+          PROSES PRODUKSI & MASUKKAN KE STOK JADI
+        </button>
+      </div>
+
+      <!-- Tabel Resep Produk (Tambah / Edit Resep) -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
+        <div class="flex justify-between items-center border-b pb-1.5">
+          <h3 class="font-bold text-xs text-slate-800">Tabel Resep Produk</h3>
+          <button type="button" onclick="openRecipeModal()" class="bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">+ Tambah Resep</button>
+        </div>
+        <div id="recipe-list" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Tabel Log Produksi (Filter Range Tanggal) -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
+        <h3 class="font-bold text-xs text-slate-800 border-b pb-1.5">Log Produksi Warehouse</h3>
+        <div class="grid grid-cols-5 gap-1.5 text-[11px]">
+          <input type="date" id="log-p-start" class="col-span-2 p-2 bg-slate-50 border rounded-xl font-semibold">
+          <input type="date" id="log-p-end" class="col-span-2 p-2 bg-slate-50 border rounded-xl font-semibold">
+          <button type="button" onclick="renderProdLogs()" class="bg-orange-600 text-white font-bold rounded-xl">Filter</button>
+        </div>
+        <div id="prod-log-list" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 4: MUTASI KELUAR / PENGIRIMAN KE SELTER                       -->
+    <!-- ================================================================= -->
+    <section id="tab-kirim" class="hidden bg-white p-4 rounded-2xl shadow-sm space-y-3">
+      <div class="border-b pb-1.5">
+        <h2 class="font-bold text-sm text-slate-800">Mutasi Keluar / Pengiriman ke Selter</h2>
+        <p class="text-[11px] text-slate-500">Memotong Stok Jadi Warehouse & mengirim ke antrean penerimaan Selter</p>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-500">Tanggal Pengiriman</label>
+        <input type="date" id="ship-date" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-xs font-bold">
+      </div>
+      <div class="space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-slate-600">Daftar Produk Dikirim (Pack)</span>
+          <button type="button" onclick="addShipRow()" class="text-xs bg-blue-100 text-blue-700 font-bold px-2.5 py-1 rounded-lg">+ Tambah Produk</button>
+        </div>
+        <div id="ship-rows" class="space-y-2"></div>
+      </div>
+      <button type="button" onclick="submitShipment()" id="btn-ship" class="w-full bg-blue-600 text-white font-extrabold py-3.5 rounded-xl shadow text-xs">
+        KIRIM KE DATABASE SELTER HUB
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav Warehouse -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 py-2 px-1 z-30 shadow-lg text-[11px]">
+    <button type="button" onclick="switchTab('stok')" id="nav-stok" class="flex flex-col items-center text-orange-600 font-bold gap-1">📦 Stok WH</button>
+    <button type="button" onclick="switchTab('masuk')" id="nav-masuk" class="flex flex-col items-center text-slate-400 font-medium gap-1">📥 Barang Masuk</button>
+    <button type="button" onclick="switchTab('produksi')" id="nav-produksi" class="flex flex-col items-center text-slate-400 font-medium gap-1">⚙️ Produksi</button>
+    <button type="button" onclick="switchTab('kirim')" id="nav-kirim" class="flex flex-col items-center text-slate-400 font-medium gap-1">🚚 Kirim Selter</button>
+  </nav>
+
+  <!-- MODAL TAMBAH / EDIT BAHAN BAKU -->
+  <div id="raw-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl text-xs">
+      <h3 id="raw-modal-title" class="font-extrabold text-base">Tambah / Edit Bahan Baku</h3>
+      <div><label class="font-bold text-slate-500">SKU / Kode Bahan</label><input type="text" id="rm-code" placeholder="Contoh: K030" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+      <div><label class="font-bold text-slate-500">Nama Bahan Baku</label><input type="text" id="rm-name" placeholder="Nama bahan..." class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="font-bold text-slate-500">Satuan</label>
+          <select id="rm-uom" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+            <option value="gr">gr</option>
+            <option value="kg">kg</option>
+            <option value="pcs">pcs</option>
+            <option value="pack">pack</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Harga / Unit (Rp)</label>
+          <input type="number" id="rm-price" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('raw-modal').classList.add('hidden')" class="bg-slate-100 font-bold py-2.5 rounded-xl">Batal</button>
+        <button type="button" onclick="saveRawMaster()" class="bg-orange-600 text-white font-bold py-2.5 rounded-xl">Simpan Bahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT RESEP PRODUK -->
+  <div id="recipe-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl text-xs">
+      <h3 class="font-extrabold text-base">Tambah / Edit Resep Produk</h3>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="font-bold text-slate-500">Kode</label><input type="text" id="rc-code" placeholder="P001" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
+        <div class="col-span-2"><label class="font-bold text-slate-500">Nama Produk Hasil</label><input type="text" id="rc-name" placeholder="Mash Potato" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
+      </div>
+      <div><label class="font-bold text-slate-500">Output Standar per Batch (Pack)</label><input type="number" id="rc-out" value="10" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
+      <div class="space-y-1.5">
+        <div class="flex justify-between items-center">
+          <span class="font-bold text-slate-600">Komposisi Bahan Resep</span>
+          <button type="button" onclick="addRecipeModalRow()" class="bg-orange-100 text-orange-700 font-bold px-2 py-1 rounded-lg">+ Bahan</button>
+        </div>
+        <div id="rc-modal-rows" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('recipe-modal').classList.add('hidden')" class="bg-slate-100 font-bold py-2.5 rounded-xl">Batal</button>
+        <button type="button" onclick="saveRecipeMaster()" class="bg-slate-900 text-white font-bold py-2.5 rounded-xl">Simpan Resep</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let whData = { rawMaterials: [], finishedGoods: [], recipes: [], productionLogs: [] };
+    const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+
+    window.onload = () => {
+      const sess = PotadelAuth.requireManagementRole(['WAREHOUSE'], '../index.html');
+      if (!sess) return;
+      if (sess.role === 'OWNER') {
+        const nav = document.getElementById('owner-nav');
+        nav.classList.remove('hidden');
+        nav.classList.add('grid');
+      }
+      const today = new Date().toISOString().split('T')[0];
+      ['in-date', 'prod-date', 'ship-date'].forEach(id => document.getElementById(id).value = today);
+      loadWarehouse();
+    };
+
+    function switchTab(tab) {
+      ['stok', 'masuk', 'produksi', 'kirim'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById('nav-' + t);
+        nav.classList.toggle('text-orange-600', t === tab);
+        nav.classList.toggle('font-bold', t === tab);
+        nav.classList.toggle('text-slate-400', t !== tab);
+      });
+    }
+
+    function switchStockSub(sub) {
+      document.getElementById('view-raw').classList.toggle('hidden', sub !== 'raw');
+      document.getElementById('view-fin').classList.toggle('hidden', sub !== 'fin');
+      document.getElementById('sub-raw').className = sub === 'raw' ? 'py-2 rounded-xl bg-orange-600 text-white' : 'py-2 rounded-xl text-slate-500';
+      document.getElementById('sub-fin').className = sub === 'fin' ? 'py-2 rounded-xl bg-orange-600 text-white' : 'py-2 rounded-xl text-slate-500';
+    }
+
+    async function loadWarehouse() {
+      try {
+        whData = await PotadelAPI.call('getWarehouseFullData');
+        renderStockLists();
+        populateSelects();
+        renderRecipes();
+        renderProdLogs();
+        if (document.getElementById('ship-rows').children.length === 0) addShipRow();
+      } catch (err) {
+        alert('Gagal memuat data warehouse: ' + err.message);
+      }
+    }
+
+    function renderStockLists() {
+      document.getElementById('raw-list').innerHTML = whData.rawMaterials.map(r => `
+        <div class="bg-white p-3 rounded-2xl shadow-sm flex justify-between items-center text-xs">
+          <div>
+            <span class="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded">${r.code}</span>
+            <span class="font-extrabold text-slate-800 ml-1">${r.name}</span>
+            <p class="text-[11px] text-slate-500 mt-0.5">Stok: <b>${r.stock.toLocaleString('id-ID')} ${r.uom}</b> • @${rp(r.price)}</p>
+          </div>
+          <div class="text-right space-y-1">
+            <p class="font-black text-orange-600">${rp(r.value)}</p>
+            <button type="button" onclick='openRawModal(${JSON.stringify(r)})' class="text-[10px] bg-slate-100 font-bold px-2 py-1 rounded-lg">Edit</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('fin-list').innerHTML = whData.finishedGoods.map(f => `
+        <div class="bg-white p-3 rounded-2xl shadow-sm flex justify-between items-center text-xs border-l-4 border-emerald-500">
+          <div>
+            <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">${f.code}</span>
+            <span class="font-extrabold text-slate-800 ml-1">${f.name}</span>
+            <p class="text-[11px] text-slate-500 mt-0.5">HPP Terakhir: ${rp(f.hpp)}/${f.uom}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-black text-emerald-700">${f.stock} ${f.uom}</p>
+            <p class="text-[10px] text-slate-400">Valuasi: ${rp(f.value)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function populateSelects() {
+      const inSel = document.getElementById('in-raw-select');
+      inSel.innerHTML = whData.rawMaterials.map(r => `<option value="${r.code}" data-name="${r.name}" data-uom="${r.uom}">${r.code} - ${r.name} (${r.uom})</option>`).join('');
+      updateInboundUom();
+
+      const prodSel = document.getElementById('prod-target');
+      prodSel.innerHTML = whData.finishedGoods.map(f => `<option value="${f.code}" data-name="${f.name}">${f.name}</option>`).join('');
+      loadRecipeToCalc();
+    }
+
+    function updateInboundUom() {
+      const sel = document.getElementById('in-raw-select');
+      const opt = sel.options[sel.selectedIndex];
+      if (opt) document.getElementById('in-uom-lbl').innerText = opt.dataset.uom || 'gr';
+    }
+
+    function openRawModal(item) {
+      document.getElementById('raw-modal-title').innerText = item ? 'Edit Bahan Baku' : 'Tambah Bahan Baku Baru';
+      document.getElementById('rm-code').value = item ? item.code : '';
+      document.getElementById('rm-code').readOnly = !!item;
+      document.getElementById('rm-name').value = item ? item.name : '';
+      document.getElementById('rm-uom').value = item ? item.uom : 'gr';
+      document.getElementById('rm-price').value = item ? item.price : 0;
+      document.getElementById('raw-modal').classList.remove('hidden');
+    }
+
+    async function saveRawMaster() {
+      const code = document.getElementById('rm-code').value.trim();
+      const name = document.getElementById('rm-name').value.trim();
+      if (!code || !name) return alert('SKU dan Nama Bahan wajib diisi!');
+      try {
+        const res = await PotadelAPI.call('saveRawMaterialMaster', {
+          code, name,
+          uom: document.getElementById('rm-uom').value,
+          price: Number(document.getElementById('rm-price').value) || 0
+        });
+        alert(res.message);
+        document.getElementById('raw-modal').classList.add('hidden');
+        loadWarehouse();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function submitInbound() {
+      const sel = document.getElementById('in-raw-select');
+      const opt = sel.options[sel.selectedIndex];
+      const qty = Number(document.getElementById('in-qty').value) || 0;
+      const totalPrice = Number(document.getElementById('in-total-price').value) || 0;
+      if (qty <= 0) return alert('Jumlah barang masuk harus lebih dari 0.');
+
+      const btn = document.getElementById('btn-in');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      try {
+        const res = await PotadelAPI.call('submitWhInbound', {
+          date: document.getElementById('in-date').value,
+          code: sel.value,
+          name: opt.dataset.name,
+          qty,
+          totalPrice,
+          notes: document.getElementById('in-notes').value
+        });
+        alert(res.message);
+        document.getElementById('in-qty').value = '';
+        document.getElementById('in-total-price').value = '';
+        loadWarehouse();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = 'SIMPAN BARANG MASUK';
+      }
+    }
+
+    // --- PRODUKSI & RESEP ---
+    function loadRecipeToCalc() {
+      const code = document.getElementById('prod-target').value;
+      const rec = whData.recipes.find(r => r.code === code);
+      const container = document.getElementById('prod-ing-rows');
+      container.innerHTML = '';
+      if (rec) {
+        document.getElementById('prod-output').value = rec.outputStd;
+        rec.ingredients.forEach(ing => addProdIngRow(ing.kode, ing.qty));
+      } else {
+        addProdIngRow();
+      }
+      calcProdHpp();
+    }
+
+    function addProdIngRow(selCode = '', qty = '') {
+      const opts = whData.rawMaterials.map(r => `<option value="${r.code}" ${r.code === selCode ? 'selected' : ''}>${r.name} (${r.uom})</option>`).join('');
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-12 gap-1.5 items-center text-xs';
+      div.innerHTML = `
+        <select onchange="calcProdHpp()" class="col-span-7 p-2 bg-slate-50 border rounded-xl font-semibold prod-ing-code">${opts}</select>
+        <input type="number" value="${qty}" oninput="calcProdHpp()" placeholder="Qty" class="col-span-4 p-2 bg-slate-50 border rounded-xl font-bold text-right prod-ing-qty">
+        <button type="button" onclick="this.parentElement.remove(); calcProdHpp()" class="col-span-1 text-red-500 font-black">×</button>
+      `;
+      document.getElementById('prod-ing-rows').appendChild(div);
+    }
+
+    function calcProdHpp() {
+      let totalCost = 0;
+      document.querySelectorAll('#prod-ing-rows > div').forEach(row => {
+        const code = row.querySelector('.prod-ing-code').value;
+        const qty = Number(row.querySelector('.prod-ing-qty').value) || 0;
+        const mat = whData.rawMaterials.find(m => m.code === code);
+        if (mat) totalCost += qty * mat.price;
+      });
+      const out = Number(document.getElementById('prod-output').value) || 1;
+      document.getElementById('prod-cost-lbl').innerText = rp(totalCost);
+      document.getElementById('prod-hpp-lbl').innerText = rp(Math.round(totalCost / out));
+    }
+
+    async function submitProduction() {
+      const sel = document.getElementById('prod-target');
+      const productCode = sel.value;
+      const productName = sel.options[sel.selectedIndex].dataset.name;
+      const outputQty = Number(document.getElementById('prod-output').value) || 0;
+      const ingredients = [];
+
+      document.querySelectorAll('#prod-ing-rows > div').forEach(row => {
+        const code = row.querySelector('.prod-ing-code').value;
+        const qty = Number(row.querySelector('.prod-ing-qty').value) || 0;
+        const mat = whData.rawMaterials.find(m => m.code === code);
+        if (mat && qty > 0) {
+          ingredients.push({ code: mat.code, name: mat.name, uom: mat.uom, price: mat.price, qty });
+        }
+      });
+
+      if (ingredients.length === 0 || outputQty <= 0) return alert('Lengkapi bahan baku dan output produksi!');
+      const btn = document.getElementById('btn-prod');
+      btn.disabled = true; btn.innerText = 'Memproses...';
+
+      try {
+        const res = await PotadelAPI.call('submitProductionBatch', {
+          date: document.getElementById('prod-date').value,
+          productCode, productName, outputQty, ingredients
+        });
+        alert(res.message);
+        loadWarehouse();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = 'PROSES PRODUKSI & MASUKKAN KE STOK JADI';
+      }
+    }
+
+    function renderRecipes() {
+      document.getElementById('recipe-list').innerHTML = whData.recipes.map(r => `
+        <div class="bg-slate-50 p-2.5 rounded-xl border flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">${r.code} - ${r.name} <span class="text-orange-600">(Out: ${r.outputStd})</span></p>
+            <p class="text-[10px] text-slate-500">${r.ingredients.map(i => `${i.nama} ${i.qty}${i.satuan}`).join(', ')}</p>
+          </div>
+          <button type="button" onclick='openRecipeModal(${JSON.stringify(r)})' class="bg-white border px-2.5 py-1 rounded-lg font-bold">Edit</button>
+        </div>
+      `).join('');
+    }
+
+    function openRecipeModal(rec) {
+      document.getElementById('rc-code').value = rec ? rec.code : '';
+      document.getElementById('rc-name').value = rec ? rec.name : '';
+      document.getElementById('rc-out').value = rec ? rec.outputStd : 10;
+      const box = document.getElementById('rc-modal-rows');
+      box.innerHTML = '';
+      if (rec && rec.ingredients) {
+        rec.ingredients.forEach(i => addRecipeModalRow(i.kode, i.qty));
+      } else {
+        addRecipeModalRow();
+      }
+      document.getElementById('recipe-modal').classList.remove('hidden');
+    }
+
+    function addRecipeModalRow(selCode = '', qty = '') {
+      const opts = whData.rawMaterials.map(r => `<option value="${r.code}" data-name="${r.name}" data-uom="${r.uom}" ${r.code === selCode ? 'selected' : ''}>${r.name} (${r.uom})</option>`).join('');
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-12 gap-1 items-center';
+      div.innerHTML = `
+        <select class="col-span-7 p-1.5 bg-slate-50 border rounded-lg rc-m-code">${opts}</select>
+        <input type="number" value="${qty}" placeholder="Qty" class="col-span-4 p-1.5 bg-slate-50 border rounded-lg font-bold rc-m-qty">
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-red-500 font-bold">×</button>
+      `;
+      document.getElementById('rc-modal-rows').appendChild(div);
+    }
+
+    async function saveRecipeMaster() {
+      const code = document.getElementById('rc-code').value.trim();
+      const name = document.getElementById('rc-name').value.trim();
+      const outputStd = Number(document.getElementById('rc-out').value) || 1;
+      const ingredients = [];
+      document.querySelectorAll('#rc-modal-rows > div').forEach(r => {
+        const sel = r.querySelector('.rc-m-code');
+        const opt = sel.options[sel.selectedIndex];
+        const qty = Number(r.querySelector('.rc-m-qty').value) || 0;
+        if (qty > 0) {
+          ingredients.push({ kode: sel.value, nama: opt.dataset.name, satuan: opt.dataset.uom, qty });
+        }
+      });
+      if (!code || !name || ingredients.length === 0) return alert('Lengkapi data resep!');
+      try {
+        const res = await PotadelAPI.call('saveProductRecipe', { code, name, outputStd, ingredients });
+        alert(res.message);
+        document.getElementById('recipe-modal').classList.add('hidden');
+        loadWarehouse();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderProdLogs() {
+      const s = document.getElementById('log-p-start').value;
+      const e = document.getElementById('log-p-end').value;
+      const list = whData.productionLogs.filter(l => (!s || l.date >= s) && (!e || l.date <= e));
+      document.getElementById('prod-log-list').innerHTML = list.length ? list.map(l => `
+        <div class="bg-slate-50 p-2.5 rounded-xl border-l-4 border-emerald-500">
+          <div class="flex justify-between font-bold">
+            <span>${l.date} • ${l.productName} (${l.outputQty} pack)</span>
+            <span class="text-emerald-700">HPP: ${rp(l.hpp)}</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-0.5">${l.composition}</p>
+        </div>
+      `).join('') : '<p class="text-center text-slate-400 py-3">Belum ada log produksi.</p>';
+    }
+
+    // --- KIRIM KE SELTER ---
+    function addShipRow() {
+      const opts = whData.finishedGoods.map(f => `<option value="${f.code}" data-name="${f.name}" data-hpp="${f.hpp}">${f.name} (Stok WH: ${f.stock})</option>`).join('');
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-12 gap-1.5 items-center text-xs';
+      div.innerHTML = `
+        <select class="col-span-8 p-2.5 bg-slate-50 border rounded-xl font-bold ship-code">${opts}</select>
+        <input type="number" placeholder="Pack" class="col-span-3 p-2.5 bg-slate-50 border rounded-xl font-black text-center ship-qty">
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-red-500 font-black">×</button>
+      `;
+      document.getElementById('ship-rows').appendChild(div);
+    }
+
+    async function submitShipment() {
+      const items = [];
+      document.querySelectorAll('#ship-rows > div').forEach(r => {
+        const sel = r.querySelector('.ship-code');
+        const opt = sel.options[sel.selectedIndex];
+        const qty = Number(r.querySelector('.ship-qty').value) || 0;
+        if (opt && qty > 0) {
+          items.push({ code: sel.value, name: opt.dataset.name, hpp: Number(opt.dataset.hpp) || 0, qty });
+        }
+      });
+      if (items.length === 0) return alert('Pilih minimal 1 produk untuk dikirim ke Selter.');
+
+      const btn = document.getElementById('btn-ship');
+      btn.disabled = true; btn.innerText = 'Mengirim...';
+      try {
+        const res = await PotadelAPI.call('submitWhToSelter', {
+          date: document.getElementById('ship-date').value,
+          items
+        });
+        alert(res.message);
+        document.getElementById('ship-rows').innerHTML = '';
+        addShipRow();
+        loadWarehouse();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = 'KIRIM KE DATABASE SELTER HUB';
+      }
+    }
+  </script>
+</body>
+</html>

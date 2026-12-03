@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Finance & Kas Utama — Potadel Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../shared/config.js"></script>
+  <script src="../../shared/api.js"></script>
+  <script src="../../shared/auth.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 pb-12 font-sans">
+
+  <header class="bg-slate-900 text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-lg sticky top-0 z-30">
+    <div class="flex items-center justify-between">
+      <div>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500 text-white px-2 py-0.5 rounded-full">Finance Division</span>
+        <h1 class="text-base font-black mt-1">Arus Kas & Kas Utama</h1>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="loadFinance()" class="bg-white/15 px-2.5 py-1.5 rounded-xl text-xs font-bold">↻</button>
+        <button type="button" onclick="PotadelAuth.logout('../index.html')" class="bg-red-500/80 px-2.5 py-1.5 rounded-xl text-xs font-bold">Keluar</button>
+      </div>
+    </div>
+
+    <div id="owner-nav" class="hidden grid-cols-4 gap-1.5 mt-3 text-[11px] font-bold text-center">
+      <a href="./dashboard.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Dashboard</a>
+      <a href="./finance.html" class="bg-emerald-600 text-white py-1.5 rounded-xl">Finance</a>
+      <a href="./warehouse.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Warehouse</a>
+      <a href="./selter.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Selter</a>
+    </div>
+  </header>
+
+  <main class="px-4 mt-4 space-y-4">
+
+    <!-- 1. SALDO KAS UTAMA / TOTAL MASUK (DEBIT) / TOTAL KELUAR (KREDIT) -->
+    <div class="bg-gradient-to-br from-emerald-700 to-slate-900 text-white p-4 rounded-3xl shadow-md space-y-3">
+      <div>
+        <p class="text-[11px] font-semibold text-emerald-200">SALDO KAS UTAMA SAAT INI</p>
+        <p id="fin-saldo" class="text-2xl font-black mt-0.5">Rp 0</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-xs">
+        <div>
+          <span class="text-[10px] text-emerald-300 block font-bold">TOTAL MASUK (DEBIT)</span>
+          <span id="fin-debit" class="font-extrabold text-sm">Rp 0</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-red-300 block font-bold">TOTAL KELUAR (KREDIT)</span>
+          <span id="fin-kredit" class="font-extrabold text-sm">Rp 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. FORM PENCATATAN ARUS KAS -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
+      <h2 class="font-bold text-sm text-slate-800 border-b pb-1.5">Pencatatan Arus Kas Pusat</h2>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="setFlowType('IN')" id="btn-flow-in" class="py-2.5 rounded-xl font-extrabold text-xs bg-emerald-600 text-white shadow">
+          + UANG MASUK (DEBIT)
+        </button>
+        <button type="button" onclick="setFlowType('OUT')" id="btn-flow-out" class="py-2.5 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600">
+          - UANG KELUAR (KREDIT)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div>
+          <label class="font-bold text-slate-500">Tanggal</label>
+          <input type="date" id="tx-date" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Kategori (Master Data)</label>
+          <select id="tx-cat" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold text-slate-800"></select>
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Pihak / Sumber</label>
+          <input type="text" id="tx-party" placeholder="Misal: Selter / Supplier / Riva" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl">
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Nominal (Rp)</label>
+          <input type="number" id="tx-amount" placeholder="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-black text-emerald-700">
+        </div>
+        <div class="col-span-2">
+          <label class="font-bold text-slate-500">Keterangan</label>
+          <input type="text" id="tx-notes" placeholder="Catatan detail transaksi..." class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl">
+        </div>
+      </div>
+
+      <button type="button" onclick="submitTx()" id="btn-save-tx" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3.5 rounded-xl shadow text-xs active:scale-95 transition">
+        SIMPAN TRANSAKSI KAS UTAMA
+      </button>
+    </div>
+
+    <!-- 3. TABEL RIWAYAT TRANSAKSI (10-20-30-50 & CUSTOM DATE FILTER) -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+        <h3 class="font-bold text-xs text-slate-800">Riwayat Transaksi Kas Utama</h3>
+        <div class="flex items-center gap-1.5 text-[11px]">
+          <span class="text-slate-400 font-semibold">Tampil:</span>
+          <select id="row-limit" onchange="renderLogs()" class="p-1.5 bg-slate-100 rounded-lg font-extrabold text-slate-700">
+            <option value="10">10 Baris</option>
+            <option value="20">20 Baris</option>
+            <option value="30">30 Baris</option>
+            <option value="50">50 Baris</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filter Custom Date -->
+      <div class="grid grid-cols-5 gap-1.5 items-center text-[11px]">
+        <input type="date" id="f-start" class="col-span-2 p-2 bg-slate-50 border rounded-xl font-semibold">
+        <input type="date" id="f-end" class="col-span-2 p-2 bg-slate-50 border rounded-xl font-semibold">
+        <button type="button" onclick="loadFinance()" class="bg-emerald-600 text-white font-bold py-2 rounded-xl">Filter</button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-[11px]">
+          <thead class="bg-slate-100 text-slate-600 font-bold">
+            <tr>
+              <th class="p-2 rounded-l-lg">Tanggal</th>
+              <th class="p-2">Kategori & Pihak</th>
+              <th class="p-2 text-right">Debit (+)</th>
+              <th class="p-2 text-right">Kredit (-)</th>
+              <th class="p-2 text-right rounded-r-lg">Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="fin-logs-body" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let flowType = 'IN';
+    let allFinLogs = [];
+    const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+
+    window.onload = () => {
+      const sess = PotadelAuth.requireManagementRole(['FINANCE'], '../index.html');
+      if (!sess) return;
+      if (sess.role === 'OWNER') {
+        const nav = document.getElementById('owner-nav');
+        nav.classList.remove('hidden');
+        nav.classList.add('grid');
+      }
+      document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+      loadFinance();
+    };
+
+    function setFlowType(type) {
+      flowType = type;
+      document.getElementById('btn-flow-in').className = type === 'IN'
+        ? 'py-2.5 rounded-xl font-extrabold text-xs bg-emerald-600 text-white shadow'
+        : 'py-2.5 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600';
+      document.getElementById('btn-flow-out').className = type === 'OUT'
+        ? 'py-2.5 rounded-xl font-extrabold text-xs bg-red-600 text-white shadow'
+        : 'py-2.5 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600';
+    }
+
+    async function loadFinance() {
+      const startDate = document.getElementById('f-start').value;
+      const endDate = document.getElementById('f-end').value;
+      try {
+        const d = await PotadelAPI.call('getFinanceData', { startDate, endDate });
+        document.getElementById('fin-saldo').innerText = rp(d.saldoAkhir);
+        document.getElementById('fin-debit').innerText = rp(d.totalDebit);
+        document.getElementById('fin-kredit').innerText = rp(d.totalKredit);
+
+        const catEl = document.getElementById('tx-cat');
+        const prevCat = catEl.value;
+        catEl.innerHTML = (d.categories || []).map(c => `<option value="${c}">${c}</option>`).join('');
+        if (prevCat) catEl.value = prevCat;
+
+        allFinLogs = d.logs || [];
+        renderLogs();
+      } catch (err) {
+        alert('Gagal memuat data finance: ' + err.message);
+      }
+    }
+
+    function renderLogs() {
+      const limit = Number(document.getElementById('row-limit').value) || 10;
+      const slice = allFinLogs.slice(0, limit);
+      const tbody = document.getElementById('fin-logs-body');
+      if (slice.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada transaksi pada filter ini.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = slice.map(r => `
+        <tr>
+          <td class="p-2 whitespace-nowrap font-semibold">${r.date}</td>
+          <td class="p-2">
+            <span class="font-bold text-slate-800 block">${r.category}</span>
+            <span class="text-[10px] text-slate-500">${r.party} • ${r.notes}</span>
+          </td>
+          <td class="p-2 text-right font-bold text-emerald-600">${r.debit > 0 ? rp(r.debit) : '-'}</td>
+          <td class="p-2 text-right font-bold text-red-600">${r.kredit > 0 ? rp(r.kredit) : '-'}</td>
+          <td class="p-2 text-right font-extrabold text-slate-800">${rp(r.saldo)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function submitTx() {
+      const amount = Number(document.getElementById('tx-amount').value) || 0;
+      if (amount <= 0) return alert('Nominal transaksi harus lebih dari 0.');
+
+      const btn = document.getElementById('btn-save-tx');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+
+      try {
+        const res = await PotadelAPI.call('submitFinanceTx', {
+          date: document.getElementById('tx-date').value,
+          flowType,
+          category: document.getElementById('tx-cat').value,
+          party: document.getElementById('tx-party').value || '-',
+          amount,
+          notes: document.getElementById('tx-notes').value || '-'
+        });
+        alert(res.message);
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-notes').value = '';
+        loadFinance();
+      } catch (err) {
+        alert('Gagal menyimpan: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = 'SIMPAN TRANSAKSI KAS UTAMA';
+      }
+    }
+  </script>
+</body>
+</html>
