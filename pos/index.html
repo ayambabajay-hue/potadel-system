@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Login — Potadel POS System</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#ea580c">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../shared/config.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/auth.js"></script>
+</head>
+<body class="bg-gradient-to-br from-orange-600 via-red-600 to-slate-900 min-h-screen flex items-center justify-center p-5 font-sans">
+
+  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-5">
+    <div class="text-center space-y-1">
+      <span class="text-[10px] font-extrabold uppercase tracking-widest bg-orange-100 text-orange-700 px-3 py-1 rounded-full">
+        Potadel POS v7.0
+      </span>
+      <h1 class="text-xl font-black text-slate-900 pt-1">Login Kasir Lapak</h1>
+      <p class="text-xs text-slate-500">Masukkan nama crew, lokasi pemasaran, & 6 digit PIN</p>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="font-bold text-slate-600 block mb-1">1. Nama Crew</label>
+        <select id="login-nama" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-extrabold text-sm text-slate-800 focus:outline-none focus:border-orange-500">
+          <option value="Riva">Riva</option>
+          <option value="Nadi">Nadi</option>
+          <option value="Faisal">Faisal</option>
+          <option value="Ririn">Ririn</option>
+          <option value="Gordon">Gordon</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="font-bold text-slate-600 block mb-1">2. Lokasi Pemasaran</label>
+        <select id="login-lapak" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-extrabold text-sm text-orange-700 focus:outline-none focus:border-orange-500">
+          <option value="Antapani">Antapani</option>
+          <option value="Monumen">Monumen</option>
+          <option value="Gerlong">Gerlong</option>
+          <option value="Trunojoyo">Trunojoyo</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="font-bold text-slate-600 block mb-1">3. PIN (6 Kombinasi Angka)</label>
+        <input type="password" inputmode="numeric" maxlength="6" id="login-pin" placeholder="••••••"
+               onkeydown="if(event.key==='Enter') submitPosLogin()"
+               class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-black text-center text-xl tracking-[0.4em] text-slate-900 focus:outline-none focus:border-orange-500">
+      </div>
+    </div>
+
+    <p id="login-err" class="hidden text-center text-xs font-bold text-red-600 bg-red-50 py-2 px-3 rounded-xl"></p>
+
+    <button type="button" onclick="submitPosLogin()" id="btn-login" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg text-sm active:scale-95 transition">
+      MASUK & BUKA KASIR POS
+    </button>
+
+    <div class="text-center">
+      <span id="conn-indicator" class="text-[10px] font-bold text-emerald-600">● Terhubung ke Server</span>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const OFFLINE_FALLBACK_PINS = {
+      Riva: '112233', Nadi: '223344', Faisal: '334455', Ririn: '445566', Gordon: '123456'
+    };
+
+    window.onload = async () => {
+      // Jika sudah ada sesi aktif di HP, langsung masuk ke app.html
+      const existing = PotadelAuth.getSession();
+      if (existing && existing.nama && existing.lapak && existing.appAccess === 'POS') {
+        window.location.href = './app.html';
+        return;
+      }
+
+      if (!navigator.onLine) {
+        document.getElementById('conn-indicator').innerText = '● Mode Offline (Gunakan PIN tersimpan)';
+        document.getElementById('conn-indicator').className = 'text-[10px] font-bold text-amber-600';
+        return;
+      }
+
+      try {
+        const opts = await PotadelAPI.call('getLoginOptions');
+        if (opts.posUsers && opts.posUsers.length > 0) {
+          document.getElementById('login-nama').innerHTML = opts.posUsers
+            .map(u => `<option value="${u.nama}">${u.nama}</option>`).join('');
+        }
+        if (opts.lapaks && opts.lapaks.length > 0) {
+          document.getElementById('login-lapak').innerHTML = opts.lapaks
+            .map(l => `<option value="${l}">${l}</option>`).join('');
+        }
+      } catch (e) {
+        console.warn('Menggunakan daftar default:', e.message);
+      }
+    };
+
+    async function submitPosLogin() {
+      const nama = document.getElementById('login-nama').value;
+      const lapak = document.getElementById('login-lapak').value;
+      const pin = document.getElementById('login-pin').value.trim();
+      const errEl = document.getElementById('login-err');
+      const btn = document.getElementById('btn-login');
+
+      if (pin.length !== 6) {
+        errEl.innerText = 'PIN harus terdiri dari 6 digit angka!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerText = 'Memverifikasi...';
+
+      try {
+        if (!navigator.onLine) {
+          if (OFFLINE_FALLBACK_PINS[nama] === pin) {
+            PotadelAuth.setSession({ nama, role: 'CREW', appAccess: 'POS', lapak, loginAt: new Date().toISOString() });
+            window.location.href = './app.html';
+            return;
+          } else {
+            throw new Error('PIN 6 digit salah (Mode Offline).');
+          }
+        }
+
+        const sessionData = await PotadelAPI.call('verifyLogin', {
+          nama, pin, lapak, app: 'POS'
+        });
+        PotadelAuth.setSession(sessionData);
+        window.location.href = './app.html';
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerText = 'MASUK & BUKA KASIR POS';
+      }
+    }
+  </script>
+</body>
+</html>
