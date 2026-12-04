@@ -60,7 +60,6 @@
     <!-- TAB 1: POS KASIR (OMZET + DATA PEMBELI + PRODUK + BAYAR + STRUK)  -->
     <!-- ================================================================= -->
     <section id="tab-pos" class="space-y-3">
-      <!-- Total Omzet (Tunai / QRIS) -->
       <div class="grid grid-cols-3 gap-2">
         <div class="bg-white p-2.5 rounded-2xl shadow-sm text-center">
           <p class="text-[10px] text-slate-400 font-semibold">TOTAL OMZET</p>
@@ -76,7 +75,6 @@
         </div>
       </div>
 
-      <!-- Data Pembeli (Nama & No Telepon untuk Struk WA / CRM) -->
       <div class="bg-white p-3.5 rounded-2xl shadow-sm space-y-2">
         <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Data Pembeli (Opsional — Untuk Kirim Struk WA)</p>
         <div class="grid grid-cols-2 gap-2">
@@ -85,10 +83,10 @@
         </div>
       </div>
 
-      <!-- Pilih Produk & Jumlah Produk -->
+      <!-- Pilih Produk & Jumlah Produk (Dinamis dari Server) -->
       <div id="pos-menu" class="space-y-2"></div>
 
-      <!-- Total Bayar & Pilihan Pembayaran (Tunai / QRIS) -->
+      <!-- Total Bayar & Pilihan Pembayaran -->
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-orange-100">
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-slate-500">TOTAL BAYAR</span>
@@ -133,52 +131,40 @@
           <p class="text-xs font-bold text-blue-900">Tarik Otomatis dari Rekap POS</p>
           <p class="text-[11px] text-blue-700">Isi porsi terjual & QRIS lapak hari ini</p>
         </div>
-        <button type="button" onclick="syncPosToClosing()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow active:scale-95">Isi Otomatis</button>
+        <button type="button" onclick="syncPosToClosing()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">Isi Otomatis</button>
       </div>
 
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
         <h3 class="font-bold text-sm text-slate-800 border-b pb-1.5">1. Sisa Bahan Baku di Gerobak (Pack)</h3>
         <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <div><label class="text-slate-500 font-semibold">Kentang / Mash</label><input type="number" id="cl-kentang" value="0" min="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Premix Mini</label><input type="number" id="cl-pmini" value="0" min="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Premix MOK</label><input type="number" id="cl-pmok" value="0" min="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Tepung Roti</label><input type="number" id="cl-troti" value="0" min="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Mozarela</label><input type="number" id="cl-moza" value="0" min="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Kornet</label><input type="number" id="cl-kornet" value="0" min="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
-          <div class="col-span-2"><label class="text-slate-500 font-semibold">Jagung</label><input type="number" id="cl-jagung" value="0" min="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Kentang / Mash</label><input type="number" id="cl-kentang" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Premix Mini</label><input type="number" id="cl-pmini" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Premix MOK</label><input type="number" id="cl-pmok" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Tepung Roti</label><input type="number" id="cl-troti" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Mozarela</label><input type="number" id="cl-moza" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Kornet</label><input type="number" id="cl-kornet" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
+          <div class="col-span-2"><label class="text-slate-500 font-semibold">Jagung</label><input type="number" id="cl-jagung" value="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold"></div>
         </div>
       </div>
 
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
         <h3 class="font-bold text-sm text-slate-800 border-b pb-1.5">2. Sisa Produk Jadi Siap Jual (Porsi)</h3>
-        <div class="grid grid-cols-3 gap-2 text-xs">
-          <div><label class="text-slate-500 font-semibold">Mini</label><input type="number" id="sp-mini" value="0" min="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Original</label><input type="number" id="sp-ori" value="0" min="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Jagung</label><input type="number" id="sp-jagung" value="0" min="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Mozarela</label><input type="number" id="sp-moza" value="0" min="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Kornet</label><input type="number" id="sp-kornet" value="0" min="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
-        </div>
+        <div id="closing-sisa-grid" class="grid grid-cols-3 gap-2 text-xs"></div>
       </div>
 
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
         <h3 class="font-bold text-sm text-slate-800 border-b pb-1.5">3. Produk Terjual (Porsi)</h3>
-        <div class="grid grid-cols-3 gap-2 text-xs">
-          <div><label class="text-slate-500 font-semibold">Mini (1rb)</label><input type="number" id="sl-mini" oninput="calcClosingPreview()" value="0" min="0" class="w-full mt-1 p-2 bg-orange-50 border border-orange-200 rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Ori (2rb)</label><input type="number" id="sl-ori" oninput="calcClosingPreview()" value="0" min="0" class="w-full mt-1 p-2 bg-orange-50 border border-orange-200 rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Jagung (2rb)</label><input type="number" id="sl-jagung" oninput="calcClosingPreview()" value="0" min="0" class="w-full mt-1 p-2 bg-orange-50 border border-orange-200 rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Moza (3rb)</label><input type="number" id="sl-moza" oninput="calcClosingPreview()" value="0" min="0" class="w-full mt-1 p-2 bg-orange-50 border border-orange-200 rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Kornet (3rb)</label><input type="number" id="sl-kornet" oninput="calcClosingPreview()" value="0" min="0" class="w-full mt-1 p-2 bg-orange-50 border border-orange-200 rounded-xl font-bold"></div>
-        </div>
+        <div id="closing-sold-grid" class="grid grid-cols-3 gap-2 text-xs"></div>
       </div>
 
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
         <h3 class="font-bold text-sm text-slate-800 border-b pb-1.5">4. Keuangan & Setoran Cash</h3>
         <div class="grid grid-cols-2 gap-2.5 text-xs">
           <div><label class="text-slate-500 font-semibold">Tanggal Closing</label><input type="date" id="cl-date" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Omzet QRIS (Rp)</label><input type="number" id="fn-qris" oninput="calcClosingPreview()" value="0" min="0" class="w-full mt-1 p-2 bg-blue-50 border border-blue-200 rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Iuran Lapak (Rp)</label><input type="number" id="fn-iuran" oninput="calcClosingPreview()" value="0" min="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
-          <div><label class="text-slate-500 font-semibold">Minyak/Gas/Ops (Rp)</label><input type="number" id="fn-ops" oninput="calcClosingPreview()" value="0" min="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
-          <div class="col-span-2"><label class="text-slate-500 font-semibold">Gaji Crew Harian (Rp)</label><input type="number" id="fn-gaji" oninput="calcClosingPreview()" value="50000" min="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Omzet QRIS (Rp)</label><input type="number" id="fn-qris" oninput="calcClosingPreview()" value="0" class="w-full mt-1 p-2 bg-blue-50 border border-blue-200 rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Iuran Lapak (Rp)</label><input type="number" id="fn-iuran" oninput="calcClosingPreview()" value="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
+          <div><label class="text-slate-500 font-semibold">Minyak/Gas/Ops (Rp)</label><input type="number" id="fn-ops" oninput="calcClosingPreview()" value="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
+          <div class="col-span-2"><label class="text-slate-500 font-semibold">Gaji Crew Harian (Rp)</label><input type="number" id="fn-gaji" oninput="calcClosingPreview()" value="50000" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold"></div>
           <div class="col-span-2"><label class="text-slate-500 font-semibold">Keterangan Pengeluaran</label><input type="text" id="fn-notes" placeholder="Contoh: Lapak 8rb, Minyak 21rb" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl"></div>
         </div>
 
@@ -241,7 +227,6 @@
     <!-- TAB 4: PENGATURAN (KUNCI PRINTER TERDEKAT & LIVE MULTI-DEVICE)    -->
     <!-- ================================================================= -->
     <section id="tab-settings" class="hidden space-y-4">
-      <!-- 1. Sinkronisasi & Kunci Printer Thermal Terdekat -->
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
         <div class="flex items-center justify-between border-b pb-2">
           <div>
@@ -276,12 +261,11 @@
         </div>
       </div>
 
-      <!-- 2. Sinkronisasi Database Live Multi-Device (Online / Offline) -->
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
         <div class="flex items-center justify-between border-b pb-2">
           <div>
-            <h3 class="font-bold text-sm text-slate-800">2. Sinkronisasi Live Multi-Device</h3>
-            <p class="text-[11px] text-slate-500">Gabungkan transaksi antar HP di lapak yang sama</p>
+            <h3 class="font-bold text-sm text-slate-800">2. Sinkronisasi Live Multi-Device & Harga</h3>
+            <p class="text-[11px] text-slate-500">Perbarui harga menu & transaksi antar HP di lapak</p>
           </div>
           <span id="sync-mode-badge" class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">LIVE AUTO</span>
         </div>
@@ -309,14 +293,14 @@
         </div>
 
         <button type="button" onclick="forceSyncAll(true)" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-95 transition">
-          🔄 SINKRONISASI SEKARANG (UPLOAD & TARIK DATA LIVE)
+          🔄 SINKRONISASI HARGA & TRANSAKSI SEKARANG
         </button>
       </div>
     </section>
 
   </main>
 
-  <!-- Bottom Navigation (4 Tab Utama POS) -->
+  <!-- Bottom Navigation -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 py-2 px-1 z-30 shadow-lg">
     <button type="button" onclick="switchTab('pos')" id="nav-pos" class="flex flex-col items-center text-orange-600 font-bold text-[11px] gap-1">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -336,7 +320,7 @@
     </button>
   </nav>
 
-  <!-- MODAL 1: STRUK PEMBELIAN (CETAK THERMAL / KIRIM WA KE PEMBELI) -->
+  <!-- MODAL 1: STRUK PEMBELIAN -->
   <div id="receipt-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="text-center">
@@ -353,7 +337,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: CLOSING BERHASIL + KIRIM WA -->
+  <!-- MODAL 2: CLOSING BERHASIL -->
   <div id="closing-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="text-center">
@@ -367,7 +351,8 @@
   </div>
 
   <script>
-    const MENU = [
+    const MENU_CACHE_KEY = 'POTADEL_POS_MENU_CACHE_V1';
+    const DEFAULT_MENU = [
       { key: 'mini', name: 'Potadel Mini', price: 1000 },
       { key: 'ori', name: 'Original', price: 2000 },
       { key: 'jagung', name: 'Jagung', price: 2000 },
@@ -375,8 +360,9 @@
       { key: 'kornet', name: 'Kornet', price: 3000 }
     ];
 
+    let MENU = [];
     let session = null;
-    let cart = { mini: 0, ori: 0, jagung: 0, moza: 0, kornet: 0 };
+    let cart = {};
     let payMethod = 'CASH';
     let liveServerTx = [];
     let closingHistoryList = [];
@@ -384,34 +370,60 @@
     let lastClosingWaText = '';
     let liveSyncTimer = null;
     let btCharacteristic = null;
-    let isSubmittingClosing = false;
-    let isSyncingNow = false;
 
-    function getLocalTodayStr() {
-      const now = new Date();
-      const offsetMs = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - offsetMs).toISOString().split('T')[0];
+    function loadCachedMenu() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(MENU_CACHE_KEY) || 'null');
+        if (Array.isArray(cached) && cached.length > 0) return cached;
+      } catch (e) {}
+      return DEFAULT_MENU;
     }
 
-    window.onload = () => {
+    function initCartFromMenu() {
+      const nextCart = {};
+      MENU.forEach(m => { nextCart[m.key] = cart[m.key] || 0; });
+      cart = nextCart;
+    }
+
+    window.onload = async () => {
       session = PotadelAuth.requirePosSession('./index.html');
       if (!session) return;
 
       document.getElementById('lbl-lapak').innerText = '📍 ' + session.lapak;
       document.getElementById('lbl-crew').innerText = '👤 ' + session.nama;
-      document.getElementById('cl-date').value = getLocalTodayStr();
+      document.getElementById('cl-date').value = new Date().toISOString().split('T')[0];
 
+      MENU = loadCachedMenu();
+      initCartFromMenu();
       loadPrinterSettings();
       renderMenu();
-      calcClosingPreview();
+      renderClosingInputs();
       updateNetworkUI();
       updateOfflineBanner();
+
+      await refreshDynamicPosMenu();
       forceSyncAll(false);
       toggleAutoLiveSync();
 
-      window.addEventListener('online', () => { updateNetworkUI(); forceSyncAll(false); });
+      window.addEventListener('online', () => { updateNetworkUI(); refreshDynamicPosMenu(); forceSyncAll(false); });
       window.addEventListener('offline', updateNetworkUI);
     };
+
+    async function refreshDynamicPosMenu() {
+      if (!navigator.onLine) return;
+      try {
+        const res = await PotadelAPI.call('getPosMenuList', { onlyActive: true });
+        if (res && Array.isArray(res.menu) && res.menu.length > 0) {
+          MENU = res.menu;
+          localStorage.setItem(MENU_CACHE_KEY, JSON.stringify(MENU));
+          initCartFromMenu();
+          renderMenu();
+          renderClosingInputs();
+          document.getElementById('cart-total').innerText = 'Rp ' + getCartTotal().toLocaleString('id-ID');
+          calcChange();
+        }
+      } catch (e) {}
+    }
 
     function confirmLogout() {
       if (confirm(`Akhiri shift ${session.nama} di ${session.lapak}?`)) {
@@ -446,11 +458,11 @@
         <div class="bg-white p-3 rounded-2xl shadow-sm flex items-center justify-between">
           <div>
             <p class="font-bold text-sm text-slate-800">${m.name}</p>
-            <p class="text-xs font-semibold text-orange-600">Rp ${m.price.toLocaleString('id-ID')}</p>
+            <p class="text-xs font-semibold text-orange-600">Rp ${Number(m.price).toLocaleString('id-ID')}</p>
           </div>
           <div class="flex items-center gap-3">
             <button type="button" onclick="updateQty('${m.key}', -1)" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-black text-lg active:scale-90">-</button>
-            <span id="qty-${m.key}" class="w-6 text-center font-extrabold text-base">${cart[m.key]}</span>
+            <span id="qty-${m.key}" class="w-6 text-center font-extrabold text-base">${cart[m.key] || 0}</span>
             <button type="button" onclick="updateQty('${m.key}', 1)" class="w-9 h-9 rounded-xl bg-orange-600 text-white font-black text-lg active:scale-90">+</button>
           </div>
         </div>
@@ -458,14 +470,15 @@
     }
 
     function updateQty(key, delta) {
-      cart[key] = Math.max(0, cart[key] + delta);
-      document.getElementById('qty-' + key).innerText = cart[key];
+      cart[key] = Math.max(0, (cart[key] || 0) + delta);
+      const qtyEl = document.getElementById('qty-' + key);
+      if (qtyEl) qtyEl.innerText = cart[key];
       document.getElementById('cart-total').innerText = 'Rp ' + getCartTotal().toLocaleString('id-ID');
       calcChange();
     }
 
     function getCartTotal() {
-      return MENU.reduce((s, m) => s + (cart[m.key] * m.price), 0);
+      return MENU.reduce((s, m) => s + ((cart[m.key] || 0) * Number(m.price)), 0);
     }
 
     function setPayMethod(m) {
@@ -491,7 +504,7 @@
       if (total <= 0) return alert('Pilih minimal 1 porsi menu!');
 
       const now = new Date();
-      const todayStr = getLocalTodayStr();
+      const todayStr = now.toISOString().split('T')[0];
       const pad = n => String(n).padStart(2, '0');
       const receiptNo = `PTD-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
       const paid = payMethod === 'CASH' ? (Number(document.getElementById('cash-received').value) || total) : total;
@@ -517,8 +530,7 @@
       document.getElementById('modal-receipt-text').innerText = buildReceiptText(tx);
       document.getElementById('receipt-modal').classList.remove('hidden');
 
-      // Reset form kasir
-      cart = { mini: 0, ori: 0, jagung: 0, moza: 0, kornet: 0 };
+      MENU.forEach(m => { cart[m.key] = 0; });
       document.getElementById('cust-name').value = '';
       document.getElementById('cust-phone').value = '';
       document.getElementById('cash-received').value = '';
@@ -548,7 +560,7 @@
         const q = Number(tx.qty[m.key]) || 0;
         if (q > 0) {
           lines.push(`${m.name} x${q}`);
-          lines.push(`   @${m.price.toLocaleString('id-ID')} = Rp ${(q * m.price).toLocaleString('id-ID')}`);
+          lines.push(`   @${Number(m.price).toLocaleString('id-ID')} = Rp ${(q * Number(m.price)).toLocaleString('id-ID')}`);
         }
       });
       lines.push('--------------------------------');
@@ -577,12 +589,30 @@
     }
 
     // =========================================================================
-    // 2. CLOSING HARIAN (ANTI DOUBLE-SUBMIT + SINKRON v7.3)
+    // 2. CLOSING HARIAN (DINAMIS SESUAI MENU POS)
     // =========================================================================
+    function renderClosingInputs() {
+      document.getElementById('closing-sisa-grid').innerHTML = MENU.map(m => `
+        <div>
+          <label class="text-slate-500 font-semibold">${m.name}</label>
+          <input type="number" id="sp-${m.key}" value="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold">
+        </div>
+      `).join('');
+
+      document.getElementById('closing-sold-grid').innerHTML = MENU.map(m => {
+        const rb = m.price >= 1000 ? `${m.price / 1000}rb` : m.price;
+        return `
+          <div>
+            <label class="text-slate-500 font-semibold">${m.name} (${rb})</label>
+            <input type="number" id="sl-${m.key}" oninput="calcClosingPreview()" value="0" class="w-full mt-1 p-2 bg-orange-50 border border-orange-200 rounded-xl font-bold">
+          </div>
+        `;
+      }).join('');
+    }
+
     function getAllShiftTransactions() {
-      const todayStr = getLocalTodayStr();
-      const pending = PotadelAPI.getOfflineQueue()
-        .filter(t => t.lapak === session.lapak && t.tanggal === todayStr)
+      const todayStr = new Date().toISOString().split('T')[0];
+      const pending = PotadelAPI.getOfflineQueue().filter(t => t.lapak === session.lapak && t.tanggal === todayStr)
         .map(t => ({ ...t, isOffline: true }));
       const serverFiltered = liveServerTx.filter(t => !pending.some(p => p.receiptNo === t.receiptNo));
       return [...pending.reverse(), ...serverFiltered];
@@ -590,31 +620,31 @@
 
     function syncPosToClosing() {
       const all = getAllShiftTransactions();
-      const sum = { mini: 0, ori: 0, jagung: 0, moza: 0, kornet: 0, qris: 0 };
+      const sum = { qris: 0 };
+      MENU.forEach(m => { sum[m.key] = 0; });
+
       all.forEach(t => {
-        sum.mini += Number(t.qty.mini) || 0;
-        sum.ori += Number(t.qty.ori) || 0;
-        sum.jagung += Number(t.qty.jagung) || 0;
-        sum.moza += Number(t.qty.moza) || 0;
-        sum.kornet += Number(t.qty.kornet) || 0;
+        MENU.forEach(m => {
+          sum[m.key] += Number((t.qty && t.qty[m.key]) || 0);
+        });
         if (t.method === 'QRIS') sum.qris += Number(t.total) || 0;
       });
-      document.getElementById('sl-mini').value = sum.mini;
-      document.getElementById('sl-ori').value = sum.ori;
-      document.getElementById('sl-jagung').value = sum.jagung;
-      document.getElementById('sl-moza').value = sum.moza;
-      document.getElementById('sl-kornet').value = sum.kornet;
+
+      MENU.forEach(m => {
+        const el = document.getElementById('sl-' + m.key);
+        if (el) el.value = sum[m.key];
+      });
       document.getElementById('fn-qris').value = sum.qris;
       calcClosingPreview();
-      alert(`Rekap penjualan ${session.lapak} (${all.length} struk) berhasil diisikan ke form Closing!`);
+      alert(`Rekap penjualan ${session.lapak} berhasil diisikan ke form Closing!`);
     }
 
     function calcClosingPreview() {
-      const omzet = (Number(document.getElementById('sl-mini').value) * 1000)
-        + (Number(document.getElementById('sl-ori').value) * 2000)
-        + (Number(document.getElementById('sl-jagung').value) * 2000)
-        + (Number(document.getElementById('sl-moza').value) * 3000)
-        + (Number(document.getElementById('sl-kornet').value) * 3000);
+      let omzet = 0;
+      MENU.forEach(m => {
+        const el = document.getElementById('sl-' + m.key);
+        omzet += (Number(el ? el.value : 0) || 0) * Number(m.price);
+      });
       const qris = Number(document.getElementById('fn-qris').value) || 0;
       const cash = omzet - qris;
       const pot = (Number(document.getElementById('fn-iuran').value) || 0)
@@ -629,16 +659,21 @@
     }
 
     async function saveClosing() {
-      if (isSubmittingClosing) return;
       if (!navigator.onLine) return alert('Kirim Laporan Closing membutuhkan koneksi internet.');
-
       const btn = document.getElementById('btn-closing');
-      isSubmittingClosing = true;
-      btn.disabled = true;
-      btn.innerText = 'Mengirim Laporan...';
+      btn.disabled = true; btn.innerText = 'Mengirim Laporan...';
+
+      const sisaProdukObj = {};
+      const soldObj = {};
+      MENU.forEach(m => {
+        const elSp = document.getElementById('sp-' + m.key);
+        const elSl = document.getElementById('sl-' + m.key);
+        sisaProdukObj[m.key] = Number(elSp ? elSp.value : 0) || 0;
+        soldObj[m.key] = Number(elSl ? elSl.value : 0) || 0;
+      });
 
       const payload = {
-        tanggal: document.getElementById('cl-date').value || getLocalTodayStr(),
+        tanggal: document.getElementById('cl-date').value,
         lapak: session.lapak,
         crew: session.nama,
         sisaBahan: {
@@ -650,56 +685,29 @@
           kornet: Number(document.getElementById('cl-kornet').value) || 0,
           jagung: Number(document.getElementById('cl-jagung').value) || 0
         },
-        sisaProduk: {
-          mini: Number(document.getElementById('sp-mini').value) || 0,
-          ori: Number(document.getElementById('sp-ori').value) || 0,
-          jagung: Number(document.getElementById('sp-jagung').value) || 0,
-          moza: Number(document.getElementById('sp-moza').value) || 0,
-          kornet: Number(document.getElementById('sp-kornet').value) || 0
-        },
-        sold: {
-          mini: Number(document.getElementById('sl-mini').value) || 0,
-          ori: Number(document.getElementById('sl-ori').value) || 0,
-          jagung: Number(document.getElementById('sl-jagung').value) || 0,
-          moza: Number(document.getElementById('sl-moza').value) || 0,
-          kornet: Number(document.getElementById('sl-kornet').value) || 0
-        },
+        sisaProduk: sisaProdukObj,
+        sold: soldObj,
         finance: {
           qris: Number(document.getElementById('fn-qris').value) || 0,
           iuran: Number(document.getElementById('fn-iuran').value) || 0,
           ops: Number(document.getElementById('fn-ops').value) || 0,
           gaji: Number(document.getElementById('fn-gaji').value) || 0,
-          keterangan: document.getElementById('fn-notes').value.trim() || '-'
+          keterangan: document.getElementById('fn-notes').value || '-'
         }
       };
 
       try {
         const res = await PotadelAPI.call('submitDailyClosing', payload);
-        if (!res || !res.success) {
-          throw new Error((res && res.error) || 'Gagal menyimpan laporan closing.');
-        }
-
         lastClosingWaText =
-          `*LAPORAN CLOSING POTADEL*\n` +
-          `Tanggal: ${payload.tanggal}\n` +
-          `Lapak: ${payload.lapak} | Crew: ${payload.crew}\n` +
-          `Total Omzet: Rp ${Number(res.totalOmzet || 0).toLocaleString('id-ID')}\n` +
-          `QRIS: Rp ${payload.finance.qris.toLocaleString('id-ID')}\n` +
-          `Cash Kotor: Rp ${Number(res.omzetCash || 0).toLocaleString('id-ID')}\n` +
-          `Potongan Ops: Rp ${(payload.finance.iuran + payload.finance.ops + payload.finance.gaji).toLocaleString('id-ID')}\n` +
-          `*NET SETORAN CASH: Rp ${Number(res.netSetoran || 0).toLocaleString('id-ID')}*`;
-
+`*LAPORAN CLOSING POTADEL*\nTanggal: ${payload.tanggal}\nLapak: ${payload.lapak} | Crew: ${payload.crew}\n` +
+`Omzet: Rp ${res.totalOmzet.toLocaleString('id-ID')} | QRIS: Rp ${payload.finance.qris.toLocaleString('id-ID')}\n` +
+`*NET SETORAN CASH: Rp ${res.netSetoran.toLocaleString('id-ID')}*`;
         document.getElementById('modal-closing-text').innerText = lastClosingWaText;
         document.getElementById('closing-modal').classList.remove('hidden');
-
-        // Muat ulang riwayat closing terbaru di latar belakang
-        loadClosingHistory();
       } catch (err) {
         alert('Gagal kirim closing: ' + err.message);
       } finally {
-        isSubmittingClosing = false;
-        btn.disabled = false;
-        btn.innerText = 'KIRIM LAPORAN CLOSING';
+        btn.disabled = false; btn.innerText = 'KIRIM LAPORAN CLOSING';
       }
     }
 
@@ -726,22 +734,26 @@
         return;
       }
 
-      el.innerHTML = all.map(t => `
-        <div class="bg-white p-3 rounded-2xl shadow-sm flex justify-between items-center text-xs ${t.isOffline ? 'border-l-4 border-amber-500' : ''}">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-slate-800">${t.receiptNo}</span>
-              <span class="text-slate-400">• ${t.crew}</span>
-              ${t.isOffline ? '<span class="text-[9px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">OFFLINE</span>' : ''}
+      el.innerHTML = all.map(t => {
+        const itemSummary = MENU.filter(m => (t.qty && t.qty[m.key]) > 0)
+          .map(m => `${m.name}: ${t.qty[m.key]}`).join(' • ') || '-';
+        return `
+          <div class="bg-white p-3 rounded-2xl shadow-sm flex justify-between items-center text-xs ${t.isOffline ? 'border-l-4 border-amber-500' : ''}">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-800">${t.receiptNo}</span>
+                <span class="text-slate-400">• ${t.crew}</span>
+                ${t.isOffline ? '<span class="text-[9px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">OFFLINE</span>' : ''}
+              </div>
+              <p class="text-slate-500 mt-0.5">${itemSummary}</p>
             </div>
-            <p class="text-slate-500 mt-0.5">Mini:${t.qty.mini} Ori:${t.qty.ori} Jgg:${t.qty.jagung} Moz:${t.qty.moza} Kor:${t.qty.kornet}</p>
+            <div class="text-right">
+              <p class="font-extrabold text-orange-600">Rp ${Number(t.total).toLocaleString('id-ID')}</p>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.method === 'QRIS' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">${t.method}</span>
+            </div>
           </div>
-          <div class="text-right">
-            <p class="font-extrabold text-orange-600">Rp ${Number(t.total).toLocaleString('id-ID')}</p>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.method === 'QRIS' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">${t.method}</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function loadClosingHistory() {
@@ -845,7 +857,7 @@
       activeReceipt = {
         lapak: session.lapak, crew: session.nama, receiptNo: 'TEST-PRINT',
         time: new Date().toLocaleTimeString('id-ID'), customerName: 'Tes Printer',
-        qty: { mini: 1, ori: 0, jagung: 0, moza: 0, kornet: 0 }, total: 1000, method: 'CASH', paid: 1000, change: 0
+        qty: { [MENU[0].key]: 1 }, total: MENU[0].price, method: 'CASH', paid: MENU[0].price, change: 0
       };
       printReceipt();
     }
@@ -890,18 +902,16 @@
     }
 
     async function forceSyncAll(showAlert) {
-      if (isSyncingNow) return;
       if (!navigator.onLine) {
         if (showAlert) alert('HP masih offline. Transaksi aman tersimpan di memori HP dan akan dikirim otomatis saat sinyal kembali.');
         return;
       }
-
-      isSyncingNow = true;
       try {
+        await refreshDynamicPosMenu();
         await PotadelAPI.flushOfflineQueue();
         updateOfflineBanner();
 
-        const todayStr = getLocalTodayStr();
+        const todayStr = new Date().toISOString().split('T')[0];
         const live = await PotadelAPI.call('getLivePosTransactions', { tanggal: todayStr, lapak: session.lapak });
         liveServerTx = live.transactions || [];
 
@@ -911,11 +921,9 @@
         if (setLast) setLast.innerText = nowTime;
 
         renderCombinedHistory();
-        if (showAlert) alert('Sinkronisasi live multi-device berhasil!');
+        if (showAlert) alert('Sinkronisasi harga menu & transaksi multi-device berhasil!');
       } catch (err) {
         if (showAlert) alert('Gagal sync: ' + err.message);
-      } finally {
-        isSyncingNow = false;
       }
     }
   </script>
