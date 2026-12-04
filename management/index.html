@@ -3,104 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Login — Potadel Management System</title>
-  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0f172a">
+  <title>Login Back-Office — Potadel Management</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="/potadel-system/assets/icon-mgmt.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../shared/config.js"></script>
   <script src="../shared/api.js"></script>
   <script src="../shared/auth.js"></script>
-  <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="./manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }));
     }
   </script>
 </head>
-<body class="bg-gradient-to-br from-slate-950 via-slate-900 to-orange-950 min-h-screen flex items-center justify-center p-5 font-sans">
+<body class="bg-slate-950 text-slate-800 min-h-screen flex items-center justify-center p-4 font-sans">
 
-  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-5">
-    <div class="text-center space-y-1">
-      <span class="text-[10px] font-extrabold uppercase tracking-widest bg-slate-900 text-orange-400 px-3 py-1 rounded-full">
-        Potadel Management v7.0
+  <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl space-y-5">
+    <div class="text-center">
+      <span class="text-[10px] font-black uppercase tracking-widest bg-slate-900 text-amber-400 px-3 py-1 rounded-full">
+        POTADEL MANAGEMENT V7.2
       </span>
-      <h1 class="text-xl font-black text-slate-900 pt-1">Login Back-Office</h1>
-      <p class="text-xs text-slate-500">Owner • Finance • Warehouse • Selter Hub</p>
+      <h1 class="text-2xl font-black text-slate-900 mt-3">Login Back-Office</h1>
+      <p class="text-xs text-slate-500 mt-1">Admin • Owner • Finance • Warehouse • Selter Hub</p>
     </div>
 
-    <div class="space-y-3 text-xs">
+    <form id="mgmt-login-form" onsubmit="handleMgmtLogin(event)" class="space-y-4">
       <div>
-        <label class="font-bold text-slate-600 block mb-1">1. Nama Pengguna</label>
-        <select id="mgmt-nama" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-extrabold text-sm text-slate-800 focus:outline-none focus:border-slate-900">
+        <label class="text-xs font-extrabold text-slate-700 block mb-1.5">1. Nama Pengguna</label>
+        <select id="login-user" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-extrabold text-slate-900 focus:outline-none focus:border-slate-900">
+          <option value="Admin">Admin (Super Access)</option>
           <option value="Gordon">Gordon (Owner)</option>
           <option value="Finance">Finance</option>
-          <option value="Gudang">Gudang (Warehouse)</option>
-          <option value="Selter">Selter Hub</option>
+          <option value="Admin Gudang">Admin Gudang</option>
+          <option value="Admin Selter">Admin Selter</option>
         </select>
       </div>
 
       <div>
-        <label class="font-bold text-slate-600 block mb-1">2. PIN Akses (6 Kombinasi Angka)</label>
-        <input type="password" inputmode="numeric" maxlength="6" id="mgmt-pin" placeholder="••••••"
-               onkeydown="if(event.key==='Enter') handleMgmtLogin()"
-               class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-black text-center text-xl tracking-[0.4em] text-slate-900 focus:outline-none focus:border-slate-900">
+        <label class="text-xs font-extrabold text-slate-700 block mb-1.5">2. PIN Akses (6 Kombinasi Angka)</label>
+        <input type="password" id="login-pin" inputmode="numeric" maxlength="6" pattern="[0-9]*" required placeholder="••••••"
+          class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-center text-xl font-black tracking-[0.5em] text-slate-900 focus:outline-none focus:border-slate-900">
       </div>
+
+      <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-xs font-bold text-center p-3 rounded-2xl"></div>
+
+      <button type="submit" id="btn-login" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-4 rounded-2xl text-xs uppercase tracking-wider shadow-lg active:scale-95 transition">
+        MASUK KE MANAGEMENT SYSTEM
+      </button>
+    </form>
+
+    <div class="pt-2 border-t border-slate-100 text-center">
+      <a href="../index.html" class="text-[11px] font-bold text-slate-400 hover:text-slate-700">← Kembali ke Pemilihan Portal</a>
     </div>
-
-    <p id="login-err" class="hidden text-center text-xs font-bold text-red-600 bg-red-50 py-2 px-3 rounded-xl"></p>
-
-    <button type="button" onclick="handleMgmtLogin()" id="btn-login" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3.5 rounded-2xl shadow-lg text-sm active:scale-95 transition">
-      MASUK KE MANAGEMENT SYSTEM
-    </button>
-
   </div>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
     window.onload = async () => {
+      // Cek sesi aktif: hanya redirect jika benar-benar punya sesi valid
       const existing = PotadelAuth.getSession();
-      if (existing && existing.nama && existing.appAccess === 'MANAGEMENT') {
+      if (existing && existing.nama && existing.role) {
         PotadelAuth.redirectByRole(existing, './pages/');
         return;
       }
 
-      if (!navigator.onLine) return;
-      try {
-        const opts = await PotadelAPI.call('getLoginOptions');
-        if (opts.mgmtUsers && opts.mgmtUsers.length > 0) {
-          document.getElementById('mgmt-nama').innerHTML = opts.mgmtUsers
-            .map(u => `<option value="${u.nama}">${u.nama} (${u.role})</option>`).join('');
-        }
-      } catch (e) {}
+      // Sinkronkan daftar user aktif dari Google Sheets jika online
+      if (navigator.onLine) {
+        try {
+          const opts = await PotadelAPI.call('getLoginOptions');
+          if (opts && opts.mgmtUsers && opts.mgmtUsers.length > 0) {
+            const sel = document.getElementById('login-user');
+            sel.innerHTML = opts.mgmtUsers.map(u => `<option value="${u.nama}">${u.nama} (${u.role})</option>`).join('');
+          }
+        } catch (e) {}
+      }
     };
 
-    async function handleMgmtLogin() {
-      const nama = document.getElementById('mgmt-nama').value;
-      const pin = document.getElementById('mgmt-pin').value.trim();
-      const errEl = document.getElementById('login-err');
+    async function handleMgmtLogin(e) {
+      e.preventDefault();
+      const nama = document.getElementById('login-user').value;
+      const pin = document.getElementById('login-pin').value.trim();
+      const errBox = document.getElementById('login-error');
       const btn = document.getElementById('btn-login');
 
-      if (pin.length !== 6) {
-        errEl.innerText = 'Masukkan 6 digit kombinasi PIN!';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      errEl.classList.add('hidden');
+      errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.innerText = 'Memverifikasi...';
+      btn.innerText = 'MEMVERIFIKASI PIN...';
 
       try {
-        const sess = await PotadelAPI.call('verifyLogin', { nama, pin, app: 'MANAGEMENT' });
-        PotadelAuth.setSession(sess);
-        PotadelAuth.redirectByRole(sess, './pages/');
+        const userData = await PotadelAPI.call('verifyLogin', { nama, pin, app: 'MANAGEMENT' });
+        if (userData && userData.nama) {
+          PotadelAuth.setSession(userData);
+          PotadelAuth.redirectByRole(userData, './pages/');
+        }
       } catch (err) {
-        errEl.innerText = err.message;
-        errEl.classList.remove('hidden');
+        errBox.innerText = err.message || 'Gagal memverifikasi akun.';
+        errBox.classList.remove('hidden');
+      } finally {
         btn.disabled = false;
         btn.innerText = 'MASUK KE MANAGEMENT SYSTEM';
       }

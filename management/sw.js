@@ -1,4 +1,4 @@
-const CACHE_NAME = 'potadel-mgmt-v7.1';
+const CACHE_NAME = 'potadel-pwa-v7.2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
