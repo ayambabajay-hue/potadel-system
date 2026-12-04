@@ -676,59 +676,60 @@
     }
 
     async function saveClosing() {
-  if (!navigator.onLine) return alert('Kirim Laporan Closing membutuhkan koneksi internet.');
-  const btn = document.getElementById('btn-closing');
-  btn.disabled = true; btn.innerText = 'Mengirim Laporan...';
+      if (!navigator.onLine) return alert('Kirim Laporan Closing membutuhkan koneksi internet.');
+      const btn = document.getElementById('btn-closing');
+      btn.disabled = true; btn.innerText = 'Mengirim Laporan...';
 
-  const sisaProdukObj = {};
-  const soldObj = {};
-  MENU.forEach(m => {
-    const elSp = document.getElementById('sp-' + m.key);
-    const elSl = document.getElementById('sl-' + m.key);
-    sisaProdukObj[m.key] = Number(elSp ? elSp.value : 0) || 0;
-    soldObj[m.key] = Number(elSl ? elSl.value : 0) || 0;
-  });
+      const sisaProdukObj = {};
+      const soldObj = {};
+      MENU.forEach(m => {
+        const elSp = document.getElementById('sp-' + m.key);
+        const elSl = document.getElementById('sl-' + m.key);
+        sisaProdukObj[m.key] = Number(elSp ? elSp.value : 0) || 0;
+        soldObj[m.key] = Number(elSl ? elSl.value : 0) || 0;
+      });
 
-  const payload = {
-    tanggal: document.getElementById('cl-date').value,
-    lapak: session.lapak,
-    crew: session.nama,
-    sisaBahan: {
-      kentang: Number(document.getElementById('cl-kentang').value) || 0,
-      premixMini: Number(document.getElementById('cl-pmini').value) || 0,
-      premixMok: Number(document.getElementById('cl-pmok').value) || 0,
-      tepungRoti: Number(document.getElementById('cl-troti').value) || 0,
-      moza: Number(document.getElementById('cl-moza').value) || 0,
-      kornet: Number(document.getElementById('cl-kornet').value) || 0,
-      jagung: Number(document.getElementById('cl-jagung').value) || 0
-    },
-    sisaProduk: sisaProdukObj,
-    sold: soldObj,
-    finance: {
-      qris: Number(document.getElementById('fn-qris').value) || 0,
-      iuran: Number(document.getElementById('fn-iuran').value) || 0,
-      ops: Number(document.getElementById('fn-ops').value) || 0,
-      gaji: Number(document.getElementById('fn-gaji').value) || 0,
-      keterangan: document.getElementById('fn-notes').value.trim() || '-'
-    }
-  };
+      const payload = {
+        tanggal: document.getElementById('cl-date').value,
+        lapak: session.lapak,
+        crew: session.nama,
+        sisaBahan: {
+          kentang: Number(document.getElementById('cl-kentang').value) || 0,
+          premixMini: Number(document.getElementById('cl-pmini').value) || 0,
+          premixMok: Number(document.getElementById('cl-pmok').value) || 0,
+          tepungRoti: Number(document.getElementById('cl-troti').value) || 0,
+          moza: Number(document.getElementById('cl-moza').value) || 0,
+          kornet: Number(document.getElementById('cl-kornet').value) || 0,
+          jagung: Number(document.getElementById('cl-jagung').value) || 0
+        },
+        sisaProduk: sisaProdukObj,
+        sold: soldObj,
+        finance: {
+          qris: Number(document.getElementById('fn-qris').value) || 0,
+          iuran: Number(document.getElementById('fn-iuran').value) || 0,
+          ops: Number(document.getElementById('fn-ops').value) || 0,
+          gaji: Number(document.getElementById('fn-gaji').value) || 0,
+          keterangan: document.getElementById('fn-notes').value.trim() || '-'
+        }
+      };
 
-  try {
-    const res = await PotadelAPI.call('submitDailyClosing', payload);
+      try {
+        const res = await PotadelAPI.call('submitDailyClosing', payload);
 
-    const fmtRp = v => (Number(v) < 0 ? '-Rp ' : 'Rp ') + Math.abs(Number(v) || 0).toLocaleString('id-ID');
-    const sb = payload.sisaBahan;
-    const totalPotongan = payload.finance.iuran + payload.finance.ops + payload.finance.gaji;
-    const totalPorsiTerjual = MENU.reduce((sum, m) => sum + (soldObj[m.key] || 0), 0);
+        const fmtRp = v => (Number(v) < 0 ? '-Rp ' : 'Rp ') + Math.abs(Number(v) || 0).toLocaleString('id-ID');
+        const sb = payload.sisaBahan;
+        const totalPotongan = payload.finance.iuran + payload.finance.ops + payload.finance.gaji;
+        const totalPorsiTerjual = MENU.reduce((sum, m) => sum + (soldObj[m.key] || 0), 0);
+        const omzetCash = res.omzetCash !== undefined ? res.omzetCash : (res.totalOmzet - payload.finance.qris);
 
-    const sisaProdukLines = MENU.map(m => `• ${m.name}: ${sisaProdukObj[m.key] || 0} porsi`).join('\n');
-    const soldLines = MENU.map(m => {
-      const qty = soldObj[m.key] || 0;
-      const sub = qty * (Number(m.price) || 0);
-      return `• ${m.name}: ${qty} porsi (${fmtRp(sub)})`;
-    }).join('\n');
+        const sisaProdukLines = MENU.map(m => `• ${m.name}: ${sisaProdukObj[m.key] || 0} porsi`).join('\n');
+        const soldLines = MENU.map(m => {
+          const qty = soldObj[m.key] || 0;
+          const sub = qty * (Number(m.price) || 0);
+          return `• ${m.name}: ${qty} porsi (${fmtRp(sub)})`;
+        }).join('\n');
 
-    lastClosingWaText =
+        lastClosingWaText =
 `*LAPORAN CLOSING HARIAN POTADEL*
 Tanggal : ${payload.tanggal}
 Lapak   : ${payload.lapak}
@@ -752,7 +753,7 @@ ${soldLines}
 *4. REKAP KEUANGAN & SETORAN*
 • Total Omzet    : ${fmtRp(res.totalOmzet)}
 • Omzet QRIS     : ${fmtRp(payload.finance.qris)}
-• Omzet Tunai    : ${fmtRp(res.omzetCash)}
+• Omzet Tunai    : ${fmtRp(omzetCash)}
 • Iuran Lapak    : ${fmtRp(payload.finance.iuran)}
 • Minyak/Gas/Ops : ${fmtRp(payload.finance.ops)}
 • Gaji Crew      : ${fmtRp(payload.finance.gaji)}
@@ -761,21 +762,6 @@ ${soldLines}
 --------------------------------
 *NET SETORAN CASH: ${fmtRp(res.netSetoran)}*`;
 
-    document.getElementById('modal-closing-text').innerText = lastClosingWaText;
-    document.getElementById('closing-modal').classList.remove('hidden');
-  } catch (err) {
-    alert('Gagal kirim closing: ' + err.message);
-  } finally {
-    btn.disabled = false; btn.innerText = 'KIRIM LAPORAN CLOSING';
-  }
-}
-
-      try {
-        const res = await PotadelAPI.call('submitDailyClosing', payload);
-        lastClosingWaText =
-`*LAPORAN CLOSING POTADEL*\nTanggal: ${payload.tanggal}\nLapak: ${payload.lapak} | Crew: ${payload.crew}\n` +
-`Omzet: Rp ${res.totalOmzet.toLocaleString('id-ID')} | QRIS: Rp ${payload.finance.qris.toLocaleString('id-ID')}\n` +
-`*NET SETORAN CASH: Rp ${res.netSetoran.toLocaleString('id-ID')}*`;
         document.getElementById('modal-closing-text').innerText = lastClosingWaText;
         document.getElementById('closing-modal').classList.remove('hidden');
       } catch (err) {
