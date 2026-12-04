@@ -20,10 +20,9 @@ const PotadelAuth = {
     if (!sess) return false;
     const role = String(sess.role || '').toUpperCase();
     const app = String(sess.appAccess || '').toUpperCase();
-    return role === 'ADMIN' || app === 'ALL' || sess.isAdmin === true;
+    return role === 'ADMIN' || role === 'OWNER' || app === 'ALL' || sess.isAdmin === true;
   },
 
-  // Guard halaman Management: Role ADMIN & OWNER bebas akses ke semua halaman
   requireManagementRole(allowedRoles, loginPath = '../index.html') {
     const sess = this.getSession();
     if (!sess || !sess.nama || !sess.role) {
@@ -31,7 +30,7 @@ const PotadelAuth = {
       return null;
     }
     const role = String(sess.role).toUpperCase();
-    if (!this.isSuperAdmin(sess) && role !== 'OWNER' && !allowedRoles.map(r => r.toUpperCase()).includes(role)) {
+    if (!this.isSuperAdmin(sess) && !allowedRoles.map(r => r.toUpperCase()).includes(role)) {
       alert(`Akses ditolak! Role ${role} tidak memiliki izin membuka halaman ini.`);
       this.redirectByRole(sess, './');
       return null;
@@ -39,7 +38,6 @@ const PotadelAuth = {
     return sess;
   },
 
-  // Guard halaman POS Lapak: Role ADMIN, OWNER, CREW, dan POS bebas akses
   requirePosSession(loginPath = './index.html') {
     const sess = this.getSession();
     const role = sess ? String(sess.role || '').toUpperCase() : '';
@@ -49,7 +47,7 @@ const PotadelAuth = {
       window.location.href = loginPath;
       return null;
     }
-    if (!this.isSuperAdmin(sess) && role !== 'OWNER' && role !== 'CREW' && role !== 'POS' && app !== 'POS') {
+    if (!this.isSuperAdmin(sess) && role !== 'CREW' && role !== 'POS' && app !== 'POS') {
       alert(`Akun ${sess.nama} (${role}) tidak memiliki akses ke aplikasi POS.`);
       this.logout(loginPath);
       return null;
@@ -57,7 +55,6 @@ const PotadelAuth = {
     return sess;
   },
 
-  // Arahkan ADMIN langsung ke Owner Dashboard setelah login Management
   redirectByRole(sess, pagesPrefix = './pages/') {
     const role = String(sess.role || '').toUpperCase();
     const map = {
