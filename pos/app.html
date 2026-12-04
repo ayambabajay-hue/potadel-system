@@ -288,7 +288,7 @@
         <div class="flex items-center justify-between pt-1">
           <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
             <input type="checkbox" id="set-auto-live" checked onchange="toggleAutoLiveSync()">
-            <span>Auto-Sync Live tiap 30 detik (Multi-HP)</span>
+            <span>Auto-Sync Live tiap 15 detik (Multi-HP)</span>
           </label>
         </div>
 
@@ -421,6 +421,7 @@
           renderClosingInputs();
           document.getElementById('cart-total').innerText = 'Rp ' + getCartTotal().toLocaleString('id-ID');
           calcChange();
+          calcClosingPreview();
         }
       } catch (e) {}
     }
@@ -431,7 +432,7 @@
       }
     }
 
-    function switchTab(tab) {
+    async function switchTab(tab) {
       ['pos', 'closing', 'history', 'settings'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById('nav-' + t);
@@ -439,6 +440,10 @@
         nav.classList.toggle('font-bold', t === tab);
         nav.classList.toggle('text-slate-400', t !== tab);
       });
+      if (tab === 'closing') {
+        await refreshDynamicPosMenu();
+        calcClosingPreview();
+      }
       if (tab === 'history') { renderCombinedHistory(); loadClosingHistory(); }
       if (tab === 'settings') updateSettingsStats();
     }
@@ -589,13 +594,22 @@
     }
 
     // =========================================================================
-    // 2. CLOSING HARIAN (DINAMIS SESUAI MENU POS)
+    // 2. CLOSING HARIAN (DINAMIS SESUAI MENU POS & PERTAHANKAN INPUT KETIKAN)
     // =========================================================================
     function renderClosingInputs() {
+      const prevSisa = {};
+      const prevSold = {};
+      MENU.forEach(m => {
+        const elSp = document.getElementById('sp-' + m.key);
+        const elSl = document.getElementById('sl-' + m.key);
+        if (elSp) prevSisa[m.key] = elSp.value;
+        if (elSl) prevSold[m.key] = elSl.value;
+      });
+
       document.getElementById('closing-sisa-grid').innerHTML = MENU.map(m => `
         <div>
           <label class="text-slate-500 font-semibold">${m.name}</label>
-          <input type="number" id="sp-${m.key}" value="0" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold">
+          <input type="number" id="sp-${m.key}" value="${prevSisa[m.key] !== undefined ? prevSisa[m.key] : 0}" class="w-full mt-1 p-2 bg-slate-50 border rounded-xl font-bold">
         </div>
       `).join('');
 
@@ -604,7 +618,7 @@
         return `
           <div>
             <label class="text-slate-500 font-semibold">${m.name} (${rb})</label>
-            <input type="number" id="sl-${m.key}" oninput="calcClosingPreview()" value="0" class="w-full mt-1 p-2 bg-orange-50 border border-orange-200 rounded-xl font-bold">
+            <input type="number" id="sl-${m.key}" oninput="calcClosingPreview()" value="${prevSold[m.key] !== undefined ? prevSold[m.key] : 0}" class="w-full mt-1 p-2 bg-orange-50 border border-orange-200 rounded-xl font-bold">
           </div>
         `;
       }).join('');
@@ -643,8 +657,10 @@
       let omzet = 0;
       MENU.forEach(m => {
         const el = document.getElementById('sl-' + m.key);
-        omzet += (Number(el ? el.value : 0) || 0) * Number(m.price);
+        const qty = Number(el ? el.value : 0) || 0;
+        omzet += qty * (Number(m.price) || 0);
       });
+
       const qris = Number(document.getElementById('fn-qris').value) || 0;
       const cash = omzet - qris;
       const pot = (Number(document.getElementById('fn-iuran').value) || 0)
@@ -652,10 +668,11 @@
         + (Number(document.getElementById('fn-gaji').value) || 0);
       const net = cash - pot;
 
-      document.getElementById('cl-prev-omzet').innerText = 'Rp ' + omzet.toLocaleString('id-ID');
-      document.getElementById('cl-prev-cash').innerText = 'Rp ' + cash.toLocaleString('id-ID');
-      document.getElementById('cl-prev-pot').innerText = 'Rp ' + pot.toLocaleString('id-ID');
-      document.getElementById('cl-prev-net').innerText = (net < 0 ? '-Rp ' : 'Rp ') + Math.abs(net).toLocaleString('id-ID');
+      const fmtRp = v => (v < 0 ? '-Rp ' : 'Rp ') + Math.abs(v).toLocaleString('id-ID');
+      document.getElementById('cl-prev-omzet').innerText = fmtRp(omzet);
+      document.getElementById('cl-prev-cash').innerText = fmtRp(cash);
+      document.getElementById('cl-prev-pot').innerText = fmtRp(pot);
+      document.getElementById('cl-prev-net').innerText = fmtRp(net);
     }
 
     async function saveClosing() {
@@ -897,7 +914,7 @@
       if (document.getElementById('set-auto-live').checked) {
         liveSyncTimer = setInterval(() => {
           if (navigator.onLine) forceSyncAll(false);
-        }, 30000);
+        }, 15000);
       }
     }
 
