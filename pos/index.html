@@ -3,20 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Login — Potadel POS System</title>
-  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#ea580c">
+  <title>Login Kasir — Potadel POS System</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="/potadel-system/assets/icon-pos.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../shared/config.js"></script>
   <script src="../shared/api.js"></script>
   <script src="../shared/auth.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }));
+    }
+  </script>
 </head>
 <body class="bg-gradient-to-br from-orange-600 via-red-600 to-slate-900 min-h-screen flex items-center justify-center p-5 font-sans">
 
   <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-5">
     <div class="text-center space-y-1">
       <span class="text-[10px] font-extrabold uppercase tracking-widest bg-orange-100 text-orange-700 px-3 py-1 rounded-full">
-        Potadel POS v7.0
+        POTADEL POS V7.2
       </span>
       <h1 class="text-xl font-black text-slate-900 pt-1">Login Kasir Lapak</h1>
       <p class="text-xs text-slate-500">Masukkan nama crew, lokasi pemasaran, & 6 digit PIN</p>
@@ -24,13 +30,13 @@
 
     <div class="space-y-3 text-xs">
       <div>
-        <label class="font-bold text-slate-600 block mb-1">1. Nama Crew</label>
+        <label class="font-bold text-slate-600 block mb-1">1. Nama Crew / Admin</label>
         <select id="login-nama" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-extrabold text-sm text-slate-800 focus:outline-none focus:border-orange-500">
           <option value="Riva">Riva</option>
           <option value="Nadi">Nadi</option>
-          <option value="Faisal">Faisal</option>
-          <option value="Ririn">Ririn</option>
-          <option value="Gordon">Gordon</option>
+          <option value="Tedi">Tedi</option>
+          <option value="Admin">Admin (Super Access)</option>
+          <option value="Gordon">Gordon (Owner)</option>
         </select>
       </div>
 
@@ -64,18 +70,13 @@
   </div>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
     const OFFLINE_FALLBACK_PINS = {
-      Riva: '112233', Nadi: '223344', Faisal: '334455', Ririn: '445566', Gordon: '123456'
+      Admin: '123456', Gordon: '123456', Riva: '112233', Nadi: '223344', Tedi: '334455'
     };
 
     window.onload = async () => {
-      // Jika sudah ada sesi aktif di HP, langsung masuk ke app.html
       const existing = PotadelAuth.getSession();
-      if (existing && existing.nama && existing.lapak && existing.appAccess === 'POS') {
+      if (existing && existing.nama && existing.lapak) {
         window.location.href = './app.html';
         return;
       }
@@ -88,17 +89,15 @@
 
       try {
         const opts = await PotadelAPI.call('getLoginOptions');
-        if (opts.posUsers && opts.posUsers.length > 0) {
+        if (opts && opts.posUsers && opts.posUsers.length > 0) {
           document.getElementById('login-nama').innerHTML = opts.posUsers
-            .map(u => `<option value="${u.nama}">${u.nama}</option>`).join('');
+            .map(u => `<option value="${u.nama}">${u.nama} (${u.role})</option>`).join('');
         }
-        if (opts.lapaks && opts.lapaks.length > 0) {
+        if (opts && opts.lapaks && opts.lapaks.length > 0) {
           document.getElementById('login-lapak').innerHTML = opts.lapaks
             .map(l => `<option value="${l}">${l}</option>`).join('');
         }
-      } catch (e) {
-        console.warn('Menggunakan daftar default:', e.message);
-      }
+      } catch (e) {}
     };
 
     async function submitPosLogin() {
@@ -121,7 +120,8 @@
       try {
         if (!navigator.onLine) {
           if (OFFLINE_FALLBACK_PINS[nama] === pin) {
-            PotadelAuth.setSession({ nama, role: 'CREW', appAccess: 'POS', lapak, loginAt: new Date().toISOString() });
+            const role = (nama === 'Admin' || nama === 'Gordon') ? 'ADMIN' : 'CREW';
+            PotadelAuth.setSession({ nama, role, appAccess: 'ALL', lapak, loginAt: new Date().toISOString() });
             window.location.href = './app.html';
             return;
           } else {

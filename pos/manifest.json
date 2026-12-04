@@ -2,24 +2,25 @@
   "id": "/potadel-system/pos/",
   "name": "Potadel POS System",
   "short_name": "Potadel POS",
-  "start_url": "./index.html",
-  "scope": "./",
+  "description": "Aplikasi Kasir POS & Closing Lapak Potadel",
+  "start_url": "/potadel-system/pos/index.html",
+  "scope": "/potadel-system/pos/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ea580c",
   "theme_color": "#ea580c",
   "icons": [
     {
-      "src": "../assets/icon-pos.png",
+      "src": "/potadel-system/assets/icon-pos.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "../assets/icon-pos.png",
+      "src": "/potadel-system/assets/icon-pos.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
