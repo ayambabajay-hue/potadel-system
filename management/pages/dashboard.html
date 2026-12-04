@@ -188,60 +188,137 @@
   </main>
 
   <!-- =================================================================== -->
-  <!-- VIEW 2: TAB SETTING — MANAGEMENT ANGGOTA & EDIT PIN (KHUSUS ADMIN)  -->
+  <!-- VIEW 2: TAB SETTING — ANGGOTA/PIN & MASTER PRODUK (KHUSUS ADMIN)    -->
   <!-- =================================================================== -->
   <section id="view-setting" class="hidden px-4 mt-4 space-y-4">
-    <!-- Form Tambah Anggota Baru -->
-    <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
-      <div class="flex items-center justify-between border-b pb-2">
-        <div>
-          <h2 class="font-extrabold text-sm text-slate-800">Tambah Anggota Baru</h2>
-          <p class="text-[11px] text-slate-500">Daftarkan anggota baru ke tabel USER_ACCESS</p>
-        </div>
-        <span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">SUPER ADMIN</span>
-      </div>
 
-      <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <div>
-          <label class="font-bold text-slate-600">Nama Anggota</label>
-          <input type="text" id="new-user-nama" placeholder="Contoh: Raka" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-semibold focus:outline-none focus:border-orange-500">
-        </div>
-        <div>
-          <label class="font-bold text-slate-600">PIN Akses (6 Digit)</label>
-          <input type="tel" id="new-user-pin" maxlength="6" placeholder="123456" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-mono font-bold tracking-widest focus:outline-none focus:border-orange-500">
-        </div>
-      </div>
-
-      <div>
-        <label class="text-xs font-bold text-slate-600">Hak Akses / Role</label>
-        <select id="new-user-role" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-xs font-bold">
-          <option value="CREW">CREW — Aplikasi POS Kasir & Closing Lapak</option>
-          <option value="WAREHOUSE">WAREHOUSE — Main Warehouse & Produksi</option>
-          <option value="SELTER">SELTER — Selter Hub & Distribusi</option>
-          <option value="FINANCE">FINANCE — Kas Utama & Arus Kas</option>
-          <option value="OWNER">OWNER — Akses Penuh Semua Tab Management</option>
-          <option value="ADMIN">ADMIN — Super Admin + Kelola Anggota & PIN</option>
-        </select>
-      </div>
-
-      <button type="button" id="btn-add-user" onclick="submitNewUser()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-95 transition">
-        + TAMBAH ANGGOTA BARU
-      </button>
+    <!-- Sub-Tab Setting Switcher -->
+    <div class="grid grid-cols-2 bg-white p-1.5 rounded-2xl shadow-sm text-xs font-extrabold text-center gap-1 border border-slate-200">
+      <button type="button" onclick="switchSettingSubTab('users')" id="sub-set-users" class="py-2 rounded-xl bg-slate-900 text-white">👥 Anggota & PIN</button>
+      <button type="button" onclick="switchSettingSubTab('products')" id="sub-set-products" class="py-2 rounded-xl text-slate-500">📦 Master Produk</button>
     </div>
 
-    <!-- Daftar Anggota & Edit PIN -->
-    <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
-      <div class="flex items-center justify-between border-b pb-2">
-        <div>
-          <h3 class="font-extrabold text-sm text-slate-800">Daftar Anggota & PIN Akses</h3>
-          <p class="text-[11px] text-slate-500">Klik "Edit PIN" untuk ubah PIN, role, atau nonaktifkan akun</p>
+    <!-- ================================================================= -->
+    <!-- SUB-TAB 2A: ANGGOTA & PIN                                         -->
+    <!-- ================================================================= -->
+    <div id="setting-panel-users" class="space-y-4">
+      <!-- Form Tambah Anggota Baru -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
+        <div class="flex items-center justify-between border-b pb-2">
+          <div>
+            <h2 class="font-extrabold text-sm text-slate-800">Tambah Anggota Baru</h2>
+            <p class="text-[11px] text-slate-500">Daftarkan anggota baru ke tabel USER_ACCESS</p>
+          </div>
+          <span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">SUPER ADMIN</span>
         </div>
-        <button type="button" onclick="loadUsersManagement()" class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl active:scale-95">↻ Refresh</button>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="font-bold text-slate-600">Nama Anggota</label>
+            <input type="text" id="new-user-nama" placeholder="Contoh: Raka" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-semibold focus:outline-none focus:border-orange-500">
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">PIN Akses (6 Digit)</label>
+            <input type="tel" id="new-user-pin" maxlength="6" placeholder="123456" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-mono font-bold tracking-widest focus:outline-none focus:border-orange-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-600">Hak Akses / Role</label>
+          <select id="new-user-role" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-xs font-bold">
+            <option value="CREW">CREW — Aplikasi POS Kasir & Closing Lapak</option>
+            <option value="WAREHOUSE">WAREHOUSE — Main Warehouse & Produksi</option>
+            <option value="SELTER">SELTER — Selter Hub & Distribusi</option>
+            <option value="FINANCE">FINANCE — Kas Utama & Arus Kas</option>
+            <option value="OWNER">OWNER — Akses Penuh Semua Tab Management</option>
+            <option value="ADMIN">ADMIN — Super Admin + Kelola Anggota & Produk</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-add-user" onclick="submitNewUser()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-95 transition">
+          + TAMBAH ANGGOTA BARU
+        </button>
       </div>
-      <div id="user-access-list" class="space-y-2 text-xs">
-        <p class="text-center text-slate-400 py-4">Memuat daftar anggota...</p>
+
+      <!-- Daftar Anggota & Edit PIN -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
+        <div class="flex items-center justify-between border-b pb-2">
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-800">Daftar Anggota & PIN Akses</h3>
+            <p class="text-[11px] text-slate-500">Klik "Edit PIN" untuk ubah PIN, role, atau nonaktifkan akun</p>
+          </div>
+          <button type="button" onclick="loadUsersManagement()" class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl active:scale-95">↻ Refresh</button>
+        </div>
+        <div id="user-access-list" class="space-y-2 text-xs">
+          <p class="text-center text-slate-400 py-4">Memuat daftar anggota...</p>
+        </div>
       </div>
     </div>
+
+    <!-- ================================================================= -->
+    <!-- SUB-TAB 2B: MASTER PRODUK (TAMBAH, UPDATE, HAPUS — SUPER ADMIN)   -->
+    <!-- ================================================================= -->
+    <div id="setting-panel-products" class="hidden space-y-4">
+      <!-- Form Tambah Produk Baru -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
+        <div class="flex items-center justify-between border-b pb-2">
+          <div>
+            <h2 class="font-extrabold text-sm text-slate-800">Tambah Produk Baru</h2>
+            <p class="text-[11px] text-slate-500">Otomatis sinkron ke Warehouse, Selter & Master Data</p>
+          </div>
+          <span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">SUPER ADMIN</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <label class="font-bold text-slate-600">Kode SKU</label>
+            <input type="text" id="new-prod-code" placeholder="Auto (P008)" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-mono font-bold uppercase focus:outline-none focus:border-orange-500">
+          </div>
+          <div class="col-span-2">
+            <label class="font-bold text-slate-600">Nama Produk</label>
+            <input type="text" id="new-prod-name" placeholder="Contoh: Saus Keju Spesial" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-semibold focus:outline-none focus:border-orange-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <label class="font-bold text-slate-600">Satuan</label>
+            <select id="new-prod-uom" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+              <option value="pack">pack</option>
+              <option value="porsi">porsi</option>
+              <option value="pcs">pcs</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">HPP Awal (Rp)</label>
+            <input type="number" id="new-prod-hpp" placeholder="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">Harga Jual (Rp)</label>
+            <input type="number" id="new-prod-price" placeholder="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold text-emerald-700">
+          </div>
+        </div>
+
+        <button type="button" id="btn-add-prod" onclick="submitNewProduct()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-95 transition">
+          + TAMBAH PRODUK BARU
+        </button>
+      </div>
+
+      <!-- Daftar Master Produk -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
+        <div class="flex items-center justify-between border-b pb-2">
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-800">Daftar Master Produk</h3>
+            <p class="text-[11px] text-slate-500">Ubah nama/HPP/harga atau hapus produk yang stoknya sudah 0</p>
+          </div>
+          <button type="button" onclick="loadProductsManagement()" class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl active:scale-95">↻ Refresh</button>
+        </div>
+        <div id="master-product-list" class="space-y-2.5 text-xs">
+          <p class="text-center text-slate-400 py-4">Memuat daftar produk...</p>
+        </div>
+      </div>
+    </div>
+
   </section>
 
   <!-- MODAL EDIT PIN & HAK AKSES ANGGOTA -->
@@ -287,10 +364,49 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT MASTER PRODUK -->
+  <div id="edit-prod-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3.5 shadow-2xl text-xs">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-extrabold text-sm text-slate-800">Edit Master Produk</h3>
+        <span id="edit-prod-code-badge" class="text-[10px] font-mono font-bold bg-orange-100 text-orange-700 px-2 py-0.5 rounded"></span>
+      </div>
+      <input type="hidden" id="edit-prod-code">
+      <div>
+        <label class="font-bold text-slate-500">Nama Produk</label>
+        <input type="text" id="edit-prod-name" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="font-bold text-slate-500">Satuan</label>
+          <select id="edit-prod-uom" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+            <option value="pack">pack</option>
+            <option value="porsi">porsi</option>
+            <option value="pcs">pcs</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">HPP (Rp)</label>
+          <input type="number" id="edit-prod-hpp" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Harga Jual</label>
+          <input type="number" id="edit-prod-price" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold text-emerald-700">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('edit-prod-modal').classList.add('hidden')" class="bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl">Batal</button>
+        <button type="button" id="btn-update-prod" onclick="submitEditProduct()" class="bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">Simpan Produk</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let currentSession = null;
     let activeCockpitView = 'dashboard';
+    let activeSettingSub = 'users';
     let cachedUsers = [];
+    let cachedProducts = [];
     let charts = {};
 
     const rp = n => (Number(n) < 0 ? '-Rp ' : 'Rp ') + Math.abs(Math.round(Number(n) || 0)).toLocaleString('id-ID');
@@ -300,7 +416,6 @@
     };
 
     window.onload = () => {
-      // Izinkan ADMIN & OWNER membuka cockpit ini
       currentSession = PotadelAuth.requireManagementRole(['ADMIN', 'OWNER'], '../index.html');
       if (!currentSession) return;
 
@@ -308,7 +423,6 @@
       document.getElementById('role-badge').innerText = role === 'ADMIN' ? 'SUPER ADMIN' : 'OWNER COCKPIT';
       document.getElementById('user-name-badge').innerText = '• ' + currentSession.nama;
 
-      // Tampilkan Tab Setting khusus untuk role ADMIN
       if (role === 'ADMIN') {
         const nav = document.getElementById('owner-nav');
         nav.classList.remove('grid-cols-4');
@@ -316,7 +430,6 @@
         document.getElementById('tab-btn-setting').classList.remove('hidden');
       }
 
-      // Jika URL mengandung ?tab=setting, langsung buka tab Setting
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('tab') === 'setting' && role === 'ADMIN') {
         switchCockpitView('setting');
@@ -344,19 +457,43 @@
       }
 
       document.getElementById('header-title').innerText = isSetting
-        ? 'Setting Anggota & PIN Akses'
+        ? 'Setting Anggota & Master Produk'
         : 'Dashboard Analitik & Aset';
 
-      if (isSetting) loadUsersManagement();
+      if (isSetting) {
+        if (activeSettingSub === 'products') loadProductsManagement();
+        else loadUsersManagement();
+      }
+    }
+
+    function switchSettingSubTab(sub) {
+      activeSettingSub = sub;
+      const isProd = sub === 'products';
+      document.getElementById('setting-panel-users').classList.toggle('hidden', isProd);
+      document.getElementById('setting-panel-products').classList.toggle('hidden', !isProd);
+
+      document.getElementById('sub-set-users').className = !isProd
+        ? 'py-2 rounded-xl bg-slate-900 text-white'
+        : 'py-2 rounded-xl text-slate-500';
+      document.getElementById('sub-set-products').className = isProd
+        ? 'py-2 rounded-xl bg-orange-600 text-white'
+        : 'py-2 rounded-xl text-slate-500';
+
+      if (isProd) loadProductsManagement();
+      else loadUsersManagement();
     }
 
     function refreshCurrentView() {
-      if (activeCockpitView === 'setting') loadUsersManagement();
-      else loadDashboard();
+      if (activeCockpitView === 'setting') {
+        if (activeSettingSub === 'products') loadProductsManagement();
+        else loadUsersManagement();
+      } else {
+        loadDashboard();
+      }
     }
 
     // =========================================================================
-    // TAB SETTING: MANAJEMEN ANGGOTA & EDIT PIN (KHUSUS ADMIN)
+    // TAB SETTING 2A: MANAJEMEN ANGGOTA & EDIT PIN (KHUSUS ADMIN)
     // =========================================================================
     async function loadUsersManagement() {
       const el = document.getElementById('user-access-list');
@@ -448,6 +585,130 @@
         alert('Gagal update user: ' + err.message);
       } finally {
         btn.disabled = false; btn.innerText = 'Simpan PIN';
+      }
+    }
+
+    // =========================================================================
+    // TAB SETTING 2B: MASTER PRODUK (TAMBAH, UPDATE, HAPUS — KHUSUS ADMIN)
+    // =========================================================================
+    async function loadProductsManagement() {
+      const el = document.getElementById('master-product-list');
+      try {
+        const res = await PotadelAPI.call('getMasterProducts');
+        cachedProducts = res.products || [];
+        if (cachedProducts.length === 0) {
+          el.innerHTML = '<p class="text-center text-slate-400 py-4">Belum ada data produk.</p>';
+          return;
+        }
+        el.innerHTML = cachedProducts.map(p => `
+          <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-mono font-extrabold bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">${p.code}</span>
+                <span class="font-extrabold text-slate-800 text-xs">${p.name}</span>
+                <span class="text-[10px] text-slate-400">(${p.uom})</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">
+                HPP: <b class="text-slate-700">${rp(p.hpp)}</b>
+                ${p.sellPrice > 0 ? ` • Jual: <b class="text-emerald-700">${rp(p.sellPrice)}</b>` : ''}
+              </p>
+              <p class="text-[10px] text-slate-400 mt-0.5">
+                Stok WH: <b>${p.stockWh}</b> • Selter: <b>${p.stockSelter}</b>
+              </p>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button type="button" onclick="openEditProdModal('${p.code}')" class="bg-slate-900 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] shadow-sm active:scale-95">
+                ✏️ Ubah
+              </button>
+              <button type="button" onclick="confirmDeleteProduct('${p.code}')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-1.5 rounded-xl text-[11px] active:scale-95">
+                🗑️ Hapus
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        el.innerHTML = `<p class="text-center text-red-500 py-3">Gagal memuat daftar produk: ${err.message}</p>`;
+      }
+    }
+
+    async function submitNewProduct() {
+      const code = document.getElementById('new-prod-code').value.trim().toUpperCase();
+      const name = document.getElementById('new-prod-name').value.trim();
+      const uom = document.getElementById('new-prod-uom').value;
+      const hpp = Number(document.getElementById('new-prod-hpp').value) || 0;
+      const sellPrice = Number(document.getElementById('new-prod-price').value) || 0;
+
+      if (!name) return alert('Nama produk wajib diisi!');
+
+      const btn = document.getElementById('btn-add-prod');
+      btn.disabled = true; btn.innerText = 'Menyimpan Produk...';
+      try {
+        const res = await PotadelAPI.call('addMasterProduct', { code, name, uom, hpp, sellPrice });
+        alert(res.message);
+        document.getElementById('new-prod-code').value = '';
+        document.getElementById('new-prod-name').value = '';
+        document.getElementById('new-prod-hpp').value = '';
+        document.getElementById('new-prod-price').value = '';
+        loadProductsManagement();
+      } catch (err) {
+        alert('Gagal menambah produk: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = '+ TAMBAH PRODUK BARU';
+      }
+    }
+
+    function openEditProdModal(code) {
+      const p = cachedProducts.find(x => x.code === code);
+      if (!p) return;
+      document.getElementById('edit-prod-code').value = p.code;
+      document.getElementById('edit-prod-code-badge').innerText = p.code;
+      document.getElementById('edit-prod-name').value = p.name;
+      document.getElementById('edit-prod-uom').value = p.uom || 'pack';
+      document.getElementById('edit-prod-hpp').value = p.hpp || 0;
+      document.getElementById('edit-prod-price').value = p.sellPrice || 0;
+      document.getElementById('edit-prod-modal').classList.remove('hidden');
+    }
+
+    async function submitEditProduct() {
+      const payload = {
+        code: document.getElementById('edit-prod-code').value,
+        name: document.getElementById('edit-prod-name').value.trim(),
+        uom: document.getElementById('edit-prod-uom').value,
+        hpp: Number(document.getElementById('edit-prod-hpp').value) || 0,
+        sellPrice: Number(document.getElementById('edit-prod-price').value) || 0
+      };
+
+      if (!payload.name) return alert('Nama produk tidak boleh kosong!');
+
+      const btn = document.getElementById('btn-update-prod');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      try {
+        const res = await PotadelAPI.call('updateMasterProduct', payload);
+        alert(res.message);
+        document.getElementById('edit-prod-modal').classList.add('hidden');
+        loadProductsManagement();
+      } catch (err) {
+        alert('Gagal memperbarui produk: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = 'Simpan Produk';
+      }
+    }
+
+    async function confirmDeleteProduct(code) {
+      const p = cachedProducts.find(x => x.code === code);
+      if (!p) return;
+      if (p.totalStock > 0) {
+        return alert(`Tidak dapat menghapus "${p.name}" karena masih ada sisa stok (Warehouse: ${p.stockWh}, Selter: ${p.stockSelter}). Kosongkan stok terlebih dahulu.`);
+      }
+      if (!confirm(`Yakin ingin menghapus permanen produk "${p.name}" (${p.code}) dari Warehouse, Selter, dan Master Data?`)) {
+        return;
+      }
+      try {
+        const res = await PotadelAPI.call('deleteMasterProduct', { code: p.code });
+        alert(res.message);
+        loadProductsManagement();
+      } catch (err) {
+        alert('Gagal menghapus produk: ' + err.message);
       }
     }
 
