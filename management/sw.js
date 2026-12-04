@@ -1,36 +1,16 @@
-const CACHE_NAME = 'potadel-mgmt-cache-v7';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './pages/dashboard.html',
-  './pages/finance.html',
-  './pages/warehouse.html',
-  './pages/selter.html',
-  '../shared/config.js',
-  '../shared/api.js',
-  '../shared/auth.js'
-];
+const CACHE_NAME = 'potadel-mgmt-v7.1';
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));
+self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))));
-  self.clients.claim();
+self.addEventListener('activate', (event) => {
+  event.waitUntil(clients.claim());
 });
 
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
-        return res;
-      })
-      .catch(() => caches.match(e.request))
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match(event.request))
   );
 });
