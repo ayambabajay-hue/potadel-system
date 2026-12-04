@@ -188,21 +188,20 @@
   </main>
 
   <!-- =================================================================== -->
-  <!-- VIEW 2: TAB SETTING — ANGGOTA/PIN & MASTER PRODUK (KHUSUS ADMIN)    -->
+  <!-- VIEW 2: TAB SETTING — ANGGOTA/PIN & MENU POS LAPAK (KHUSUS ADMIN)   -->
   <!-- =================================================================== -->
   <section id="view-setting" class="hidden px-4 mt-4 space-y-4">
 
     <!-- Sub-Tab Setting Switcher -->
     <div class="grid grid-cols-2 bg-white p-1.5 rounded-2xl shadow-sm text-xs font-extrabold text-center gap-1 border border-slate-200">
       <button type="button" onclick="switchSettingSubTab('users')" id="sub-set-users" class="py-2 rounded-xl bg-slate-900 text-white">👥 Anggota & PIN</button>
-      <button type="button" onclick="switchSettingSubTab('products')" id="sub-set-products" class="py-2 rounded-xl text-slate-500">📦 Master Produk</button>
+      <button type="button" onclick="switchSettingSubTab('menu')" id="sub-set-menu" class="py-2 rounded-xl text-slate-500">🍟 Menu POS Lapak</button>
     </div>
 
     <!-- ================================================================= -->
     <!-- SUB-TAB 2A: ANGGOTA & PIN                                         -->
     <!-- ================================================================= -->
     <div id="setting-panel-users" class="space-y-4">
-      <!-- Form Tambah Anggota Baru -->
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
         <div class="flex items-center justify-between border-b pb-2">
           <div>
@@ -231,7 +230,7 @@
             <option value="SELTER">SELTER — Selter Hub & Distribusi</option>
             <option value="FINANCE">FINANCE — Kas Utama & Arus Kas</option>
             <option value="OWNER">OWNER — Akses Penuh Semua Tab Management</option>
-            <option value="ADMIN">ADMIN — Super Admin + Kelola Anggota & Produk</option>
+            <option value="ADMIN">ADMIN — Super Admin + Kelola Anggota & Menu POS</option>
           </select>
         </div>
 
@@ -240,7 +239,6 @@
         </button>
       </div>
 
-      <!-- Daftar Anggota & Edit PIN -->
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
         <div class="flex items-center justify-between border-b pb-2">
           <div>
@@ -256,65 +254,44 @@
     </div>
 
     <!-- ================================================================= -->
-    <!-- SUB-TAB 2B: MASTER PRODUK (TAMBAH, UPDATE, HAPUS — SUPER ADMIN)   -->
+    <!-- SUB-TAB 2B: MENU JUAL POS LAPAK (TAMBAH, UBAH HARGA, HAPUS)       -->
     <!-- ================================================================= -->
-    <div id="setting-panel-products" class="hidden space-y-4">
-      <!-- Form Tambah Produk Baru -->
+    <div id="setting-panel-menu" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
         <div class="flex items-center justify-between border-b pb-2">
           <div>
-            <h2 class="font-extrabold text-sm text-slate-800">Tambah Produk Baru</h2>
-            <p class="text-[11px] text-slate-500">Otomatis sinkron ke Warehouse, Selter & Master Data</p>
+            <h2 class="font-extrabold text-sm text-slate-800">Tambah Produk Jual POS Lapak</h2>
+            <p class="text-[11px] text-slate-500">Otomatis muncul di layar Kasir POS seluruh lapak</p>
           </div>
           <span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">SUPER ADMIN</span>
         </div>
 
         <div class="grid grid-cols-3 gap-2 text-xs">
-          <div>
-            <label class="font-bold text-slate-600">Kode SKU</label>
-            <input type="text" id="new-prod-code" placeholder="Auto (P008)" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-mono font-bold uppercase focus:outline-none focus:border-orange-500">
-          </div>
           <div class="col-span-2">
-            <label class="font-bold text-slate-600">Nama Produk</label>
-            <input type="text" id="new-prod-name" placeholder="Contoh: Saus Keju Spesial" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-semibold focus:outline-none focus:border-orange-500">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 text-xs">
-          <div>
-            <label class="font-bold text-slate-600">Satuan</label>
-            <select id="new-prod-uom" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
-              <option value="pack">pack</option>
-              <option value="porsi">porsi</option>
-              <option value="pcs">pcs</option>
-            </select>
-          </div>
-          <div>
-            <label class="font-bold text-slate-600">HPP Awal (Rp)</label>
-            <input type="number" id="new-prod-hpp" placeholder="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+            <label class="font-bold text-slate-600">Nama Produk / Varian</label>
+            <input type="text" id="new-menu-name" placeholder="Contoh: Saus Keju / Paket Hemat" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-semibold focus:outline-none focus:border-orange-500">
           </div>
           <div>
             <label class="font-bold text-slate-600">Harga Jual (Rp)</label>
-            <input type="number" id="new-prod-price" placeholder="0" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold text-emerald-700">
+            <input type="number" id="new-menu-price" placeholder="3000" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-extrabold text-orange-600 focus:outline-none focus:border-orange-500">
           </div>
         </div>
 
-        <button type="button" id="btn-add-prod" onclick="submitNewProduct()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-95 transition">
-          + TAMBAH PRODUK BARU
+        <button type="button" id="btn-add-menu" onclick="submitNewPosMenu()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-95 transition">
+          + TAMBAH PRODUK KE KASIR POS
         </button>
       </div>
 
-      <!-- Daftar Master Produk -->
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
         <div class="flex items-center justify-between border-b pb-2">
           <div>
-            <h3 class="font-extrabold text-sm text-slate-800">Daftar Master Produk</h3>
-            <p class="text-[11px] text-slate-500">Ubah nama/HPP/harga atau hapus produk yang stoknya sudah 0</p>
+            <h3 class="font-extrabold text-sm text-slate-800">Daftar Menu & Harga Jual Lapak</h3>
+            <p class="text-[11px] text-slate-500">Ubah harga jual atau nonaktifkan produk di POS kasir</p>
           </div>
-          <button type="button" onclick="loadProductsManagement()" class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl active:scale-95">↻ Refresh</button>
+          <button type="button" onclick="loadPosMenuManagement()" class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl active:scale-95">↻ Refresh</button>
         </div>
-        <div id="master-product-list" class="space-y-2.5 text-xs">
-          <p class="text-center text-slate-400 py-4">Memuat daftar produk...</p>
+        <div id="pos-menu-admin-list" class="space-y-2 text-xs">
+          <p class="text-center text-slate-400 py-4">Memuat daftar menu POS...</p>
         </div>
       </div>
     </div>
@@ -364,39 +341,34 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT MASTER PRODUK -->
-  <div id="edit-prod-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <!-- MODAL EDIT HARGA & NAMA MENU POS LAPAK -->
+  <div id="edit-menu-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3.5 shadow-2xl text-xs">
       <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-extrabold text-sm text-slate-800">Edit Master Produk</h3>
-        <span id="edit-prod-code-badge" class="text-[10px] font-mono font-bold bg-orange-100 text-orange-700 px-2 py-0.5 rounded"></span>
+        <h3 class="font-extrabold text-sm text-slate-800">Ubah Harga / Produk POS</h3>
+        <span id="edit-menu-key-badge" class="text-[10px] font-mono font-bold bg-orange-100 text-orange-700 px-2 py-0.5 rounded"></span>
       </div>
-      <input type="hidden" id="edit-prod-code">
+      <input type="hidden" id="edit-menu-key">
       <div>
-        <label class="font-bold text-slate-500">Nama Produk</label>
-        <input type="text" id="edit-prod-name" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+        <label class="font-bold text-slate-500">Nama Produk di Kasir</label>
+        <input type="text" id="edit-menu-name" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
       </div>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="font-bold text-slate-500">Satuan</label>
-          <select id="edit-prod-uom" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
-            <option value="pack">pack</option>
-            <option value="porsi">porsi</option>
-            <option value="pcs">pcs</option>
+          <label class="font-bold text-slate-500">Harga Jual (Rp)</label>
+          <input type="number" id="edit-menu-price" class="w-full mt-1 p-2.5 bg-orange-50 border border-orange-200 rounded-xl font-extrabold text-orange-700">
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Status di POS</label>
+          <select id="edit-menu-status" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+            <option value="AKTIF">AKTIF</option>
+            <option value="NONAKTIF">NONAKTIF</option>
           </select>
-        </div>
-        <div>
-          <label class="font-bold text-slate-500">HPP (Rp)</label>
-          <input type="number" id="edit-prod-hpp" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
-        </div>
-        <div>
-          <label class="font-bold text-slate-500">Harga Jual</label>
-          <input type="number" id="edit-prod-price" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold text-emerald-700">
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2 pt-2">
-        <button type="button" onclick="document.getElementById('edit-prod-modal').classList.add('hidden')" class="bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl">Batal</button>
-        <button type="button" id="btn-update-prod" onclick="submitEditProduct()" class="bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">Simpan Produk</button>
+        <button type="button" onclick="document.getElementById('edit-menu-modal').classList.add('hidden')" class="bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl">Batal</button>
+        <button type="button" id="btn-update-menu" onclick="submitEditPosMenu()" class="bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">Simpan Harga</button>
       </div>
     </div>
   </div>
@@ -406,7 +378,7 @@
     let activeCockpitView = 'dashboard';
     let activeSettingSub = 'users';
     let cachedUsers = [];
-    let cachedProducts = [];
+    let cachedPosMenu = [];
     let charts = {};
 
     const rp = n => (Number(n) < 0 ? '-Rp ' : 'Rp ') + Math.abs(Math.round(Number(n) || 0)).toLocaleString('id-ID');
@@ -457,35 +429,35 @@
       }
 
       document.getElementById('header-title').innerText = isSetting
-        ? 'Setting Anggota & Master Produk'
+        ? 'Setting Anggota & Menu POS Lapak'
         : 'Dashboard Analitik & Aset';
 
       if (isSetting) {
-        if (activeSettingSub === 'products') loadProductsManagement();
+        if (activeSettingSub === 'menu') loadPosMenuManagement();
         else loadUsersManagement();
       }
     }
 
     function switchSettingSubTab(sub) {
       activeSettingSub = sub;
-      const isProd = sub === 'products';
-      document.getElementById('setting-panel-users').classList.toggle('hidden', isProd);
-      document.getElementById('setting-panel-products').classList.toggle('hidden', !isProd);
+      const isMenu = sub === 'menu';
+      document.getElementById('setting-panel-users').classList.toggle('hidden', isMenu);
+      document.getElementById('setting-panel-menu').classList.toggle('hidden', !isMenu);
 
-      document.getElementById('sub-set-users').className = !isProd
+      document.getElementById('sub-set-users').className = !isMenu
         ? 'py-2 rounded-xl bg-slate-900 text-white'
         : 'py-2 rounded-xl text-slate-500';
-      document.getElementById('sub-set-products').className = isProd
+      document.getElementById('sub-set-menu').className = isMenu
         ? 'py-2 rounded-xl bg-orange-600 text-white'
         : 'py-2 rounded-xl text-slate-500';
 
-      if (isProd) loadProductsManagement();
+      if (isMenu) loadPosMenuManagement();
       else loadUsersManagement();
     }
 
     function refreshCurrentView() {
       if (activeCockpitView === 'setting') {
-        if (activeSettingSub === 'products') loadProductsManagement();
+        if (activeSettingSub === 'menu') loadPosMenuManagement();
         else loadUsersManagement();
       } else {
         loadDashboard();
@@ -589,124 +561,111 @@
     }
 
     // =========================================================================
-    // TAB SETTING 2B: MASTER PRODUK (TAMBAH, UPDATE, HAPUS — KHUSUS ADMIN)
+    // TAB SETTING 2B: MANAJEMEN MENU POS LAPAK (TAMBAH, UBAH HARGA, HAPUS)
     // =========================================================================
-    async function loadProductsManagement() {
-      const el = document.getElementById('master-product-list');
+    async function loadPosMenuManagement() {
+      const el = document.getElementById('pos-menu-admin-list');
       try {
-        const res = await PotadelAPI.call('getMasterProducts');
-        cachedProducts = res.products || [];
-        if (cachedProducts.length === 0) {
-          el.innerHTML = '<p class="text-center text-slate-400 py-4">Belum ada data produk.</p>';
+        const res = await PotadelAPI.call('getPosMenuList', { onlyActive: false });
+        cachedPosMenu = res.menu || [];
+        if (cachedPosMenu.length === 0) {
+          el.innerHTML = '<p class="text-center text-slate-400 py-4">Belum ada data menu POS.</p>';
           return;
         }
-        el.innerHTML = cachedProducts.map(p => `
-          <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex items-center justify-between gap-2">
+        el.innerHTML = cachedPosMenu.map(m => `
+          <div class="p-3 rounded-xl border ${m.status === 'AKTIF' ? 'bg-slate-50 border-slate-200' : 'bg-red-50/50 border-red-200 opacity-75'} flex items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-mono font-extrabold bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">${p.code}</span>
-                <span class="font-extrabold text-slate-800 text-xs">${p.name}</span>
-                <span class="text-[10px] text-slate-400">(${p.uom})</span>
+                <span class="font-extrabold text-slate-800 text-xs">${m.name}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.status === 'AKTIF' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${m.status}</span>
+                ${m.isCore ? '<span class="text-[9px] font-bold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">MENU UTAMA</span>' : ''}
               </div>
-              <p class="text-[11px] text-slate-500 mt-1">
-                HPP: <b class="text-slate-700">${rp(p.hpp)}</b>
-                ${p.sellPrice > 0 ? ` • Jual: <b class="text-emerald-700">${rp(p.sellPrice)}</b>` : ''}
-              </p>
-              <p class="text-[10px] text-slate-400 mt-0.5">
-                Stok WH: <b>${p.stockWh}</b> • Selter: <b>${p.stockSelter}</b>
-              </p>
+              <p class="text-sm font-black text-orange-600 mt-1">Rp ${Number(m.price).toLocaleString('id-ID')} <span class="text-[10px] font-normal text-slate-400">/ porsi</span></p>
             </div>
             <div class="flex flex-col gap-1.5 shrink-0">
-              <button type="button" onclick="openEditProdModal('${p.code}')" class="bg-slate-900 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] shadow-sm active:scale-95">
-                ✏️ Ubah
+              <button type="button" onclick="openEditMenuModal('${m.key}')" class="bg-slate-900 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] shadow-sm active:scale-95">
+                ✏️ Ubah Harga
               </button>
-              <button type="button" onclick="confirmDeleteProduct('${p.code}')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-1.5 rounded-xl text-[11px] active:scale-95">
-                🗑️ Hapus
-              </button>
+              ${!m.isCore ? `
+                <button type="button" onclick="confirmDeletePosMenu('${m.key}')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-3 py-1.5 rounded-xl text-[11px] active:scale-95">
+                  🗑️ Hapus
+                </button>
+              ` : ''}
             </div>
           </div>
         `).join('');
       } catch (err) {
-        el.innerHTML = `<p class="text-center text-red-500 py-3">Gagal memuat daftar produk: ${err.message}</p>`;
+        el.innerHTML = `<p class="text-center text-red-500 py-3">Gagal memuat menu POS: ${err.message}</p>`;
       }
     }
 
-    async function submitNewProduct() {
-      const code = document.getElementById('new-prod-code').value.trim().toUpperCase();
-      const name = document.getElementById('new-prod-name').value.trim();
-      const uom = document.getElementById('new-prod-uom').value;
-      const hpp = Number(document.getElementById('new-prod-hpp').value) || 0;
-      const sellPrice = Number(document.getElementById('new-prod-price').value) || 0;
+    async function submitNewPosMenu() {
+      const name = document.getElementById('new-menu-name').value.trim();
+      const price = Number(document.getElementById('new-menu-price').value) || 0;
 
-      if (!name) return alert('Nama produk wajib diisi!');
+      if (!name) return alert('Isi nama produk terlebih dahulu!');
+      if (price <= 0) return alert('Harga jual produk harus lebih dari Rp 0!');
 
-      const btn = document.getElementById('btn-add-prod');
+      const btn = document.getElementById('btn-add-menu');
       btn.disabled = true; btn.innerText = 'Menyimpan Produk...';
       try {
-        const res = await PotadelAPI.call('addMasterProduct', { code, name, uom, hpp, sellPrice });
+        const res = await PotadelAPI.call('addPosMenuItem', { name, price });
         alert(res.message);
-        document.getElementById('new-prod-code').value = '';
-        document.getElementById('new-prod-name').value = '';
-        document.getElementById('new-prod-hpp').value = '';
-        document.getElementById('new-prod-price').value = '';
-        loadProductsManagement();
+        document.getElementById('new-menu-name').value = '';
+        document.getElementById('new-menu-price').value = '';
+        loadPosMenuManagement();
       } catch (err) {
-        alert('Gagal menambah produk: ' + err.message);
+        alert('Gagal menambah produk POS: ' + err.message);
       } finally {
-        btn.disabled = false; btn.innerText = '+ TAMBAH PRODUK BARU';
+        btn.disabled = false; btn.innerText = '+ TAMBAH PRODUK KE KASIR POS';
       }
     }
 
-    function openEditProdModal(code) {
-      const p = cachedProducts.find(x => x.code === code);
-      if (!p) return;
-      document.getElementById('edit-prod-code').value = p.code;
-      document.getElementById('edit-prod-code-badge').innerText = p.code;
-      document.getElementById('edit-prod-name').value = p.name;
-      document.getElementById('edit-prod-uom').value = p.uom || 'pack';
-      document.getElementById('edit-prod-hpp').value = p.hpp || 0;
-      document.getElementById('edit-prod-price').value = p.sellPrice || 0;
-      document.getElementById('edit-prod-modal').classList.remove('hidden');
+    function openEditMenuModal(key) {
+      const m = cachedPosMenu.find(x => x.key === key);
+      if (!m) return;
+      document.getElementById('edit-menu-key').value = m.key;
+      document.getElementById('edit-menu-key-badge').innerText = m.key;
+      document.getElementById('edit-menu-name').value = m.name;
+      document.getElementById('edit-menu-price').value = m.price;
+      document.getElementById('edit-menu-status').value = m.status;
+      document.getElementById('edit-menu-modal').classList.remove('hidden');
     }
 
-    async function submitEditProduct() {
+    async function submitEditPosMenu() {
       const payload = {
-        code: document.getElementById('edit-prod-code').value,
-        name: document.getElementById('edit-prod-name').value.trim(),
-        uom: document.getElementById('edit-prod-uom').value,
-        hpp: Number(document.getElementById('edit-prod-hpp').value) || 0,
-        sellPrice: Number(document.getElementById('edit-prod-price').value) || 0
+        key: document.getElementById('edit-menu-key').value,
+        name: document.getElementById('edit-menu-name').value.trim(),
+        price: Number(document.getElementById('edit-menu-price').value) || 0,
+        status: document.getElementById('edit-menu-status').value
       };
 
       if (!payload.name) return alert('Nama produk tidak boleh kosong!');
+      if (payload.price <= 0) return alert('Harga jual harus lebih dari Rp 0!');
 
-      const btn = document.getElementById('btn-update-prod');
+      const btn = document.getElementById('btn-update-menu');
       btn.disabled = true; btn.innerText = 'Menyimpan...';
       try {
-        const res = await PotadelAPI.call('updateMasterProduct', payload);
+        const res = await PotadelAPI.call('updatePosMenuItem', payload);
         alert(res.message);
-        document.getElementById('edit-prod-modal').classList.add('hidden');
-        loadProductsManagement();
+        document.getElementById('edit-menu-modal').classList.add('hidden');
+        loadPosMenuManagement();
       } catch (err) {
         alert('Gagal memperbarui produk: ' + err.message);
       } finally {
-        btn.disabled = false; btn.innerText = 'Simpan Produk';
+        btn.disabled = false; btn.innerText = 'Simpan Harga';
       }
     }
 
-    async function confirmDeleteProduct(code) {
-      const p = cachedProducts.find(x => x.code === code);
-      if (!p) return;
-      if (p.totalStock > 0) {
-        return alert(`Tidak dapat menghapus "${p.name}" karena masih ada sisa stok (Warehouse: ${p.stockWh}, Selter: ${p.stockSelter}). Kosongkan stok terlebih dahulu.`);
-      }
-      if (!confirm(`Yakin ingin menghapus permanen produk "${p.name}" (${p.code}) dari Warehouse, Selter, dan Master Data?`)) {
-        return;
-      }
+    async function confirmDeletePosMenu(key) {
+      const m = cachedPosMenu.find(x => x.key === key);
+      if (!m) return;
+      if (!confirm(`Hapus produk "${m.name}" dari tampilan kasir POS seluruh lapak?`)) return;
+
       try {
-        const res = await PotadelAPI.call('deleteMasterProduct', { code: p.code });
+        const res = await PotadelAPI.call('deletePosMenuItem', { key: m.key });
         alert(res.message);
-        loadProductsManagement();
+        loadPosMenuManagement();
       } catch (err) {
         alert('Gagal menghapus produk: ' + err.message);
       }
@@ -848,7 +807,7 @@
             labels: d.productMix.map(p => p.name),
             datasets: [{
               data: d.productMix.map(p => p.omzet),
-              backgroundColor: ['#f97316', '#3b82f6', '#eab308', '#10b981', '#ef4444']
+              backgroundColor: ['#f97316', '#3b82f6', '#eab308', '#10b981', '#ef4444', '#8b5cf6', '#ec4899']
             }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
