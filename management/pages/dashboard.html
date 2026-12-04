@@ -1,16 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="../manifest.json">
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }));
-    }
-  </script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Owner Dashboard — Potadel Management</title>
+  <title>Cockpit & Setting — Potadel Management</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="../../shared/config.js"></script>
@@ -19,30 +12,38 @@
 </head>
 <body class="bg-slate-100 text-slate-800 pb-12 font-sans">
 
-  <!-- Header & Owner Module Switcher -->
+  <!-- Header & Unified Module Switcher (ADMIN & OWNER) -->
   <header class="bg-slate-900 text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-lg sticky top-0 z-30">
     <div class="flex items-center justify-between">
       <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-orange-500 text-white px-2 py-0.5 rounded-full">Owner Cockpit</span>
-        <h1 class="text-base font-black mt-1">Dashboard Analitik & Aset</h1>
+        <div class="flex items-center gap-1.5">
+          <span id="role-badge" class="text-[10px] font-extrabold uppercase tracking-wider bg-orange-500 text-white px-2 py-0.5 rounded-full">Management Cockpit</span>
+          <span id="user-name-badge" class="text-[10px] font-bold text-slate-300"></span>
+        </div>
+        <h1 id="header-title" class="text-base font-black mt-1">Dashboard Analitik & Aset</h1>
       </div>
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="loadDashboard()" class="bg-white/15 px-2.5 py-1.5 rounded-xl text-xs font-bold">↻</button>
-        <button type="button" onclick="PotadelAuth.logout('../index.html')" class="bg-red-500/80 px-2.5 py-1.5 rounded-xl text-xs font-bold">Keluar</button>
+        <button type="button" onclick="refreshCurrentView()" class="bg-white/15 px-2.5 py-1.5 rounded-xl text-xs font-bold active:scale-95">↻</button>
+        <button type="button" onclick="PotadelAuth.logout('../index.html')" class="bg-red-500/80 px-2.5 py-1.5 rounded-xl text-xs font-bold active:scale-95">Keluar</button>
       </div>
     </div>
 
-    <div id="owner-nav" class="grid grid-cols-4 gap-1.5 mt-3 text-[11px] font-bold text-center">
-      <a href="./dashboard.html" class="bg-orange-600 text-white py-1.5 rounded-xl">Dashboard</a>
-      <a href="./finance.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Finance</a>
-      <a href="./warehouse.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Warehouse</a>
-      <a href="./selter.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Selter</a>
+    <!-- Bar Tab Lintas Modul (Dashboard, Finance, Warehouse, Selter, + Setting khusus ADMIN) -->
+    <div id="owner-nav" class="grid grid-cols-4 gap-1 mt-3 text-[11px] font-bold text-center">
+      <button type="button" onclick="switchCockpitView('dashboard')" id="tab-btn-dashboard" class="bg-orange-600 text-white py-1.5 rounded-xl">Dashboard</button>
+      <a href="./finance.html" class="bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl">Finance</a>
+      <a href="./warehouse.html" class="bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl">Warehouse</a>
+      <a href="./selter.html" class="bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl">Selter</a>
+      <button type="button" onclick="switchCockpitView('setting')" id="tab-btn-setting" class="hidden bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl">⚙️ Setting</button>
     </div>
   </header>
 
-  <main class="px-4 mt-4 space-y-4">
+  <!-- =================================================================== -->
+  <!-- VIEW 1: DASHBOARD ANALITIK & ASET (ADMIN & OWNER)                   -->
+  <!-- =================================================================== -->
+  <main id="view-dashboard" class="px-4 mt-4 space-y-4">
 
-    <!-- 1. FILTER PERIODE SALES (MENGGUNAKAN DROPDOWN) -->
+    <!-- 1. FILTER PERIODE SALES -->
     <div class="bg-white p-3.5 rounded-2xl shadow-sm space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-extrabold text-slate-700">1. Filter Periode Sales</span>
@@ -64,7 +65,7 @@
       </div>
     </div>
 
-    <!-- 2. GRAFIK KOMPARASI PERBANDINGAN SALES (4 OPSI DROPDOWN) -->
+    <!-- 2. GRAFIK KOMPARASI PERBANDINGAN SALES -->
     <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <div>
@@ -103,7 +104,7 @@
       </div>
     </div>
 
-    <!-- 5. TABEL SALES SETIAP LAPAK (+ HPP, PENGELUARAN, GAJI & UNTUNG/RUGI) -->
+    <!-- 5. TABEL SALES SETIAP LAPAK -->
     <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-xs text-slate-800">5. Tabel Sales & Profitabilitas Setiap Lapak</h3>
@@ -130,7 +131,7 @@
       </div>
     </div>
 
-    <!-- 6 & 10. RINGKASAN LABA RUGI (TANPA BEBAN OPERASIONAL PUSAT) -->
+    <!-- 6 & 10. RINGKASAN LABA RUGI -->
     <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-md space-y-2.5 text-xs">
       <h3 class="font-extrabold text-orange-400 border-b border-slate-700 pb-1.5">6 & 10. Ringkasan Laba Rugi Periode Ini</h3>
       <div class="flex justify-between"><span>Total Sales (Pendapatan):</span><span id="pl-sales" class="font-bold">Rp 0</span></div>
@@ -186,8 +187,112 @@
 
   </main>
 
+  <!-- =================================================================== -->
+  <!-- VIEW 2: TAB SETTING — MANAGEMENT ANGGOTA & EDIT PIN (KHUSUS ADMIN)  -->
+  <!-- =================================================================== -->
+  <section id="view-setting" class="hidden px-4 mt-4 space-y-4">
+    <!-- Form Tambah Anggota Baru -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-2">
+        <div>
+          <h2 class="font-extrabold text-sm text-slate-800">Tambah Anggota Baru</h2>
+          <p class="text-[11px] text-slate-500">Daftarkan anggota baru ke tabel USER_ACCESS</p>
+        </div>
+        <span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full">SUPER ADMIN</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div>
+          <label class="font-bold text-slate-600">Nama Anggota</label>
+          <input type="text" id="new-user-nama" placeholder="Contoh: Raka" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-semibold focus:outline-none focus:border-orange-500">
+        </div>
+        <div>
+          <label class="font-bold text-slate-600">PIN Akses (6 Digit)</label>
+          <input type="tel" id="new-user-pin" maxlength="6" placeholder="123456" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-mono font-bold tracking-widest focus:outline-none focus:border-orange-500">
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-slate-600">Hak Akses / Role</label>
+        <select id="new-user-role" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl text-xs font-bold">
+          <option value="CREW">CREW — Aplikasi POS Kasir & Closing Lapak</option>
+          <option value="WAREHOUSE">WAREHOUSE — Main Warehouse & Produksi</option>
+          <option value="SELTER">SELTER — Selter Hub & Distribusi</option>
+          <option value="FINANCE">FINANCE — Kas Utama & Arus Kas</option>
+          <option value="OWNER">OWNER — Akses Penuh Semua Tab Management</option>
+          <option value="ADMIN">ADMIN — Super Admin + Kelola Anggota & PIN</option>
+        </select>
+      </div>
+
+      <button type="button" id="btn-add-user" onclick="submitNewUser()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3 rounded-xl shadow text-xs active:scale-95 transition">
+        + TAMBAH ANGGOTA BARU
+      </button>
+    </div>
+
+    <!-- Daftar Anggota & Edit PIN -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border border-slate-200">
+      <div class="flex items-center justify-between border-b pb-2">
+        <div>
+          <h3 class="font-extrabold text-sm text-slate-800">Daftar Anggota & PIN Akses</h3>
+          <p class="text-[11px] text-slate-500">Klik "Edit PIN" untuk ubah PIN, role, atau nonaktifkan akun</p>
+        </div>
+        <button type="button" onclick="loadUsersManagement()" class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1.5 rounded-xl active:scale-95">↻ Refresh</button>
+      </div>
+      <div id="user-access-list" class="space-y-2 text-xs">
+        <p class="text-center text-slate-400 py-4">Memuat daftar anggota...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL EDIT PIN & HAK AKSES ANGGOTA -->
+  <div id="edit-user-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3.5 shadow-2xl text-xs">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-extrabold text-sm text-slate-800">Edit Akses & PIN Anggota</h3>
+        <span id="edit-user-kode-badge" class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded"></span>
+      </div>
+      <input type="hidden" id="edit-user-kode">
+      <div>
+        <label class="font-bold text-slate-500">Nama Pengguna</label>
+        <input type="text" id="edit-user-nama" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+      </div>
+      <div>
+        <label class="font-bold text-slate-500">PIN Akses Baru (6 Digit Angka)</label>
+        <input type="tel" id="edit-user-pin" maxlength="6" class="w-full mt-1 p-2.5 bg-orange-50 border border-orange-200 rounded-xl font-mono font-extrabold tracking-widest text-orange-700">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="font-bold text-slate-500">Role</label>
+          <select id="edit-user-role" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+            <option value="CREW">CREW</option>
+            <option value="WAREHOUSE">WAREHOUSE</option>
+            <option value="SELTER">SELTER</option>
+            <option value="FINANCE">FINANCE</option>
+            <option value="OWNER">OWNER</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-bold text-slate-500">Status Akun</label>
+          <select id="edit-user-status" class="w-full mt-1 p-2.5 bg-slate-50 border rounded-xl font-bold">
+            <option value="AKTIF">AKTIF</option>
+            <option value="NONAKTIF">NONAKTIF</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('edit-user-modal').classList.add('hidden')" class="bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl">Batal</button>
+        <button type="button" id="btn-update-user" onclick="submitEditUser()" class="bg-slate-900 text-white font-extrabold py-2.5 rounded-xl">Simpan PIN</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    let currentSession = null;
+    let activeCockpitView = 'dashboard';
+    let cachedUsers = [];
     let charts = {};
+
     const rp = n => (Number(n) < 0 ? '-Rp ' : 'Rp ') + Math.abs(Math.round(Number(n) || 0)).toLocaleString('id-ID');
     const iso = d => {
       const offset = d.getTimezoneOffset() * 60000;
@@ -195,11 +300,160 @@
     };
 
     window.onload = () => {
-      const sess = PotadelAuth.requireManagementRole(['OWNER'], '../index.html');
-      if (!sess) return;
+      // Izinkan ADMIN & OWNER membuka cockpit ini
+      currentSession = PotadelAuth.requireManagementRole(['ADMIN', 'OWNER'], '../index.html');
+      if (!currentSession) return;
+
+      const role = String(currentSession.role || '').toUpperCase();
+      document.getElementById('role-badge').innerText = role === 'ADMIN' ? 'SUPER ADMIN' : 'OWNER COCKPIT';
+      document.getElementById('user-name-badge').innerText = '• ' + currentSession.nama;
+
+      // Tampilkan Tab Setting khusus untuk role ADMIN
+      if (role === 'ADMIN') {
+        const nav = document.getElementById('owner-nav');
+        nav.classList.remove('grid-cols-4');
+        nav.classList.add('grid-cols-5');
+        document.getElementById('tab-btn-setting').classList.remove('hidden');
+      }
+
+      // Jika URL mengandung ?tab=setting, langsung buka tab Setting
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('tab') === 'setting' && role === 'ADMIN') {
+        switchCockpitView('setting');
+      }
+
       onPeriodDropdownChange();
     };
 
+    function switchCockpitView(view) {
+      activeCockpitView = view;
+      const isSetting = view === 'setting';
+
+      document.getElementById('view-dashboard').classList.toggle('hidden', isSetting);
+      document.getElementById('view-setting').classList.toggle('hidden', !isSetting);
+
+      document.getElementById('tab-btn-dashboard').className = !isSetting
+        ? 'bg-orange-600 text-white py-1.5 rounded-xl'
+        : 'bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl';
+
+      const btnSet = document.getElementById('tab-btn-setting');
+      if (btnSet) {
+        btnSet.className = isSetting
+          ? 'bg-orange-600 text-white py-1.5 rounded-xl'
+          : 'bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl';
+      }
+
+      document.getElementById('header-title').innerText = isSetting
+        ? 'Setting Anggota & PIN Akses'
+        : 'Dashboard Analitik & Aset';
+
+      if (isSetting) loadUsersManagement();
+    }
+
+    function refreshCurrentView() {
+      if (activeCockpitView === 'setting') loadUsersManagement();
+      else loadDashboard();
+    }
+
+    // =========================================================================
+    // TAB SETTING: MANAJEMEN ANGGOTA & EDIT PIN (KHUSUS ADMIN)
+    // =========================================================================
+    async function loadUsersManagement() {
+      const el = document.getElementById('user-access-list');
+      try {
+        const res = await PotadelAPI.call('getUsersList');
+        cachedUsers = res.users || [];
+        if (cachedUsers.length === 0) {
+          el.innerHTML = '<p class="text-center text-slate-400 py-4">Belum ada data anggota.</p>';
+          return;
+        }
+        el.innerHTML = cachedUsers.map(u => `
+          <div class="p-3 rounded-xl border ${u.status === 'AKTIF' ? 'bg-slate-50 border-slate-200' : 'bg-red-50/60 border-red-200 opacity-75'} flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-slate-800 text-xs">${u.nama}</span>
+                <span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded">${u.kode}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.role === 'ADMIN' ? 'bg-orange-100 text-orange-700' : u.role === 'OWNER' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">${u.role}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">
+                PIN: <span class="font-mono font-extrabold text-slate-900 bg-white px-1.5 py-0.5 rounded border">${u.pin}</span>
+                • Status: <b class="${u.status === 'AKTIF' ? 'text-emerald-600' : 'text-red-600'}">${u.status}</b>
+              </p>
+            </div>
+            <button type="button" onclick="openEditUserModal('${u.kode}')" class="bg-slate-900 text-white font-bold px-3 py-2 rounded-xl text-[11px] shadow-sm active:scale-95">
+              ✏️ Edit PIN
+            </button>
+          </div>
+        `).join('');
+      } catch (err) {
+        el.innerHTML = `<p class="text-center text-red-500 py-3">Gagal memuat data anggota: ${err.message}</p>`;
+      }
+    }
+
+    async function submitNewUser() {
+      const nama = document.getElementById('new-user-nama').value.trim();
+      const pin = document.getElementById('new-user-pin').value.trim();
+      const role = document.getElementById('new-user-role').value;
+
+      if (!nama) return alert('Isi nama anggota baru terlebih dahulu!');
+      if (!/^\d{6}$/.test(pin)) return alert('PIN wajib terdiri dari tepat 6 digit angka!');
+
+      const btn = document.getElementById('btn-add-user');
+      btn.disabled = true; btn.innerText = 'Menyimpan Anggota...';
+      try {
+        const res = await PotadelAPI.call('addUserAccess', { nama, pin, role });
+        alert(res.message);
+        document.getElementById('new-user-nama').value = '';
+        document.getElementById('new-user-pin').value = '';
+        loadUsersManagement();
+      } catch (err) {
+        alert('Gagal menambah anggota: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = '+ TAMBAH ANGGOTA BARU';
+      }
+    }
+
+    function openEditUserModal(kode) {
+      const u = cachedUsers.find(x => x.kode === kode);
+      if (!u) return;
+      document.getElementById('edit-user-kode').value = u.kode;
+      document.getElementById('edit-user-kode-badge').innerText = u.kode;
+      document.getElementById('edit-user-nama').value = u.nama;
+      document.getElementById('edit-user-pin').value = u.pin;
+      document.getElementById('edit-user-role').value = u.role;
+      document.getElementById('edit-user-status').value = u.status;
+      document.getElementById('edit-user-modal').classList.remove('hidden');
+    }
+
+    async function submitEditUser() {
+      const payload = {
+        kode: document.getElementById('edit-user-kode').value,
+        nama: document.getElementById('edit-user-nama').value.trim(),
+        pin: document.getElementById('edit-user-pin').value.trim(),
+        role: document.getElementById('edit-user-role').value,
+        status: document.getElementById('edit-user-status').value
+      };
+
+      if (!payload.nama) return alert('Nama anggota tidak boleh kosong!');
+      if (!/^\d{6}$/.test(payload.pin)) return alert('PIN baru wajib 6 digit angka!');
+
+      const btn = document.getElementById('btn-update-user');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      try {
+        const res = await PotadelAPI.call('updateUserAccess', payload);
+        alert(res.message);
+        document.getElementById('edit-user-modal').classList.add('hidden');
+        loadUsersManagement();
+      } catch (err) {
+        alert('Gagal update user: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = 'Simpan PIN';
+      }
+    }
+
+    // =========================================================================
+    // TAB DASHBOARD ANALITIK
+    // =========================================================================
     function onPeriodDropdownChange() {
       const code = document.getElementById('period-dropdown').value;
       const now = new Date();
@@ -287,7 +541,6 @@
           prevCompEnd: compRange.prevCompEnd
         });
 
-        // 2. Komparasi Sales
         const g = d.comparison.growthPct;
         const gBadge = document.getElementById('comp-growth');
         gBadge.innerText = (g >= 0 ? '+' : '') + g + '%';
@@ -309,7 +562,6 @@
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
 
-        // 3. Tren Omzet Harian per Lapak
         const lapakNames = [...new Set(d.lapakTable.map(x => x.lapak))];
         const palette = ['#ea580c', '#2563eb', '#10b981', '#8b5cf6', '#f59e0b'];
         if (charts.trend) charts.trend.destroy();
@@ -328,7 +580,6 @@
           options: { responsive: true, maintainAspectRatio: false }
         });
 
-        // 4. Performa Varian Produk
         if (charts.prod) charts.prod.destroy();
         charts.prod = new Chart(document.getElementById('chart-product'), {
           type: 'doughnut',
@@ -348,7 +599,6 @@
           </div>
         `).join('');
 
-        // 5. Tabel Sales & Profitabilitas Setiap Lapak
         document.getElementById('tbl-lapak').innerHTML = d.lapakTable.length ? d.lapakTable.map(l => {
           const isUntung = l.netProfit >= 0;
           return `
@@ -371,7 +621,6 @@
           `;
         }).join('') : '<tr><td colspan="10" class="p-3 text-center text-slate-400">Belum ada penjualan pada periode ini</td></tr>';
 
-        // 6 & 10. Ringkasan Laba Rugi (Tanpa Beban Operasional Pusat)
         document.getElementById('pl-sales').innerText = rp(d.profitLoss.totalSales);
         document.getElementById('pl-hpp').innerText = rp(d.profitLoss.hpp);
         document.getElementById('pl-gross').innerText = rp(d.profitLoss.labaKotor);
@@ -379,7 +628,6 @@
         document.getElementById('pl-totbeban').innerText = rp(d.profitLoss.totalBeban);
         document.getElementById('pl-net').innerText = rp(d.profitLoss.labaBersih);
 
-        // 8 & 9. Kas & Aset
         document.getElementById('bal-utama').innerText = rp(d.cashBalances.kasUtama);
         document.getElementById('bal-selter').innerText = rp(d.cashBalances.kasSelter);
         document.getElementById('ast-berjalan').innerText = rp(d.assets.asetBerjalan);
@@ -387,7 +635,6 @@
         document.getElementById('ast-selter').innerText = rp(d.assets.asetSelter);
         document.getElementById('ast-total').innerText = rp(d.assets.grandTotalAset);
 
-        // 7. Hutang & Piutang
         document.getElementById('list-hutang').innerHTML = d.hutangList.length
           ? d.hutangList.map(h => `<div class="flex justify-between bg-red-50 p-2 rounded-lg"><span>${h.date} • <b>${h.pihak}</b> (${h.keterangan})</span><span class="font-bold text-red-700">${rp(h.nominal)}</span></div>`).join('')
           : '<p class="text-slate-400">Tidak ada catatan hutang.</p>';

@@ -1,12 +1,5 @@
 <!DOCTYPE html>
 <html lang="id">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="../manifest.json">
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }));
-    }
-  </script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -21,20 +14,24 @@
   <header class="bg-slate-900 text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-lg sticky top-0 z-30">
     <div class="flex items-center justify-between">
       <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-blue-500 text-white px-2 py-0.5 rounded-full">Selter Hub</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider bg-blue-500 text-white px-2 py-0.5 rounded-full">Selter Hub</span>
+          <span id="user-name-badge" class="text-[10px] font-bold text-slate-300"></span>
+        </div>
         <h1 class="text-base font-black mt-1">Stok Selter, Mutasi & Kas Selter</h1>
       </div>
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="loadSelter()" class="bg-white/15 px-2.5 py-1.5 rounded-xl text-xs font-bold">↻</button>
-        <button type="button" onclick="PotadelAuth.logout('../index.html')" class="bg-red-500/80 px-2.5 py-1.5 rounded-xl text-xs font-bold">Keluar</button>
+        <button type="button" onclick="loadSelter()" class="bg-white/15 px-2.5 py-1.5 rounded-xl text-xs font-bold active:scale-95">↻</button>
+        <button type="button" onclick="PotadelAuth.logout('../index.html')" class="bg-red-500/80 px-2.5 py-1.5 rounded-xl text-xs font-bold active:scale-95">Keluar</button>
       </div>
     </div>
 
-    <div id="owner-nav" class="hidden grid-cols-4 gap-1.5 mt-3 text-[11px] font-bold text-center">
-      <a href="./dashboard.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Dashboard</a>
-      <a href="./finance.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Finance</a>
-      <a href="./warehouse.html" class="bg-white/10 text-slate-200 py-1.5 rounded-xl">Warehouse</a>
+    <div id="owner-nav" class="hidden grid-cols-4 gap-1 mt-3 text-[11px] font-bold text-center">
+      <a href="./dashboard.html" class="bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl">Dashboard</a>
+      <a href="./finance.html" class="bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl">Finance</a>
+      <a href="./warehouse.html" class="bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl">Warehouse</a>
       <a href="./selter.html" class="bg-blue-600 text-white py-1.5 rounded-xl">Selter</a>
+      <a href="./dashboard.html?tab=setting" id="nav-btn-setting" class="hidden bg-white/10 hover:bg-white/20 text-slate-200 py-1.5 rounded-xl">⚙️ Setting</a>
     </div>
   </header>
 
@@ -172,14 +169,26 @@
     const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
 
     window.onload = () => {
-      const sess = PotadelAuth.requireManagementRole(['SELTER'], '../index.html');
+      const sess = PotadelAuth.requireManagementRole(['ADMIN', 'OWNER', 'SELTER'], '../index.html');
       if (!sess) return;
-      if (sess.role === 'OWNER') {
+
+      const role = String(sess.role || '').toUpperCase();
+      document.getElementById('user-name-badge').innerText = '• ' + sess.nama;
+
+      if (role === 'ADMIN' || role === 'OWNER') {
         const nav = document.getElementById('owner-nav');
         nav.classList.remove('hidden');
         nav.classList.add('grid');
+        if (role === 'ADMIN') {
+          nav.classList.remove('grid-cols-4');
+          nav.classList.add('grid-cols-5');
+          document.getElementById('nav-btn-setting').classList.remove('hidden');
+        }
       }
-      const today = new Date().toISOString().split('T')[0];
+
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      const today = new Date(now.getTime() - offset).toISOString().split('T')[0];
       document.getElementById('pick-date').value = today;
       document.getElementById('cfs-date').value = today;
       loadSelter();
