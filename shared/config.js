@@ -1,6 +1,6 @@
 const POTADEL_CONFIG = {
   // Ganti dengan URL /exec hasil Deploy terbaru dari Google Apps Script Anda
-  API_URL: 'https://script.google.com/macros/s/AKfycbz3v8ObPybFVuMUYDkCui0fZuRR1dB9vu-bJp_rANwCMN_frAxsi685-AShjnrRf6vW/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbxgB8ZQCL_oLwhjMCeIjQpFAMAxvyxypjkpBubsglSrT60JgMjYDI8X7WXbv0bPUYki/exec',
   API_TOKEN: 'POTADEL_API_2026_SECURE',
   APP_VERSION: '7.0.0',
   SESSION_KEY: 'potadel_session_v7',
